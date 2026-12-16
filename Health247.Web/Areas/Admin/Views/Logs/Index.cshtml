@@ -1,0 +1,8 @@
+@model List<AuditLog>
+@{ ViewData["T"] = "Nhật ký"; int page = (int)ViewBag.Page; int total = (int)ViewBag.Total; }
+<h2>Nhật ký hệ thống (@total)</h2>
+<form class="sr"><input name="q" value="@ViewBag.Q" placeholder="Lọc theo hành động, email, chi tiết"><button>Lọc</button></form>
+<table class="tbl"><tr><th>Thời gian (UTC)</th><th>Tài khoản</th><th>Hành động</th><th>Chi tiết</th></tr>
+@foreach (var l in Model) { <tr><td>@l.At.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@l.UserEmail</td><td>@l.Action</td><td>@l.Detail</td></tr> }
+</table>
+<p>@if (page > 1) { <a href="?q=@ViewBag.Q&page=@(page - 1)">‹ Trước</a> } @if (page * 50 < total) { <a href="?q=@ViewBag.Q&page=@(page + 1)">Sau ›</a> }</p>

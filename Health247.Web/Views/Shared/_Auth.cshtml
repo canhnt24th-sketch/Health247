@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@ViewData["T"] – Health247</title><link rel="stylesheet" href="~/css/site.css" /></head>
+<body class="aub"><div class="au"><form method="post">@Html.AntiForgeryToken()
+<h2>@ViewData["T"]</h2>
+@if (ViewBag.Error != null) { <p class="er">@ViewBag.Error</p> }
+@RenderBody()
+</form></div></body></html>

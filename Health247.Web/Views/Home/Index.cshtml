@@ -1,0 +1,54 @@
+@inject Health247.Web.Extensions.LayoutService LayoutSvc
+@{ Layout = null; var L = await LayoutSvc.GetAsync(User); }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health247 – Trợ lý sức khỏe AI</title>
+<meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
+<link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
+<div class="app" id="app">
+<aside class="side">
+ <div class="brand"><span class="logo"><i data-i="heart"></i></span><div class="tx"><b>Health247</b><small>Hỗ trợ sức khỏe cá nhân</small></div><button class="ib" id="col" title="Thu gọn / mở rộng"><i data-i="lt"></i></button></div>
+ <nav>
+  <a data-v="home"><i data-i="home"></i><span class="tx">Trang chủ</span></a>
+  <a class="on" data-v="chat"><i data-i="chat"></i><span class="tx">Trò chuyện AI</span></a>
+  <a data-v="rec"><i data-i="file"></i><span class="tx">Hồ sơ bệnh án</span></a>
+  <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
+  <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử điều trị</span></a>
+  <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
+ </nav>
+ <div class="hh tx"><span>Lịch sử trò chuyện</span><span><button id="sbtn" title="Tìm kiếm"><i data-i="search"></i></button><button id="nbtn" title="Cuộc trò chuyện mới"><i data-i="plus"></i></button></span></div>
+ <input id="q" class="tx" placeholder="Tìm theo tên hoặc nội dung..." hidden>
+ <div id="hist" class="hist tx"></div>
+ <div class="bot"><a data-v="me"><i data-i="user"></i><span class="tx">Cá nhân hóa</span></a><a data-v="set"><i data-i="set"></i><span class="tx">Cài đặt</span></a><a class="out"><i data-i="out"></i><span class="tx">Đăng xuất</span></a></div>
+</aside>
+<main class="chat">
+ <header class="ch"><span class="av">🤖</span><div><b>Trợ lý sức khỏe Health247 AI</b><div class="ol">● Đang trực tuyến</div></div>
+  <select class="sel"><option>AI Phân tích sức khỏe</option><option>AI Dinh dưỡng</option><option>AI Vận động</option></select>
+  <button class="ib"><i data-i="info"></i></button><button class="ib mob" id="tp"><i data-i="chart"></i></button></header>
+ <div class="ct"><i data-i="pen"></i><span id="ctl" contenteditable="true" spellcheck="false"></span><i data-i="chev"></i><span class="sp"></span>
+  <button class="ib" id="shr" title="Chia sẻ"><i data-i="share"></i></button><button class="ib" id="dl" title="Tải xuống"><i data-i="dl"></i></button><button class="ib" id="del" title="Xóa"><i data-i="del"></i></button></div>
+ <div id="pg"></div>
+ <div id="msgs" class="msgs"></div>
+ <div class="chips" id="chips"><button><i data-i="chart"></i>Phân tích chỉ số</button><button><i data-i="spark"></i>Gợi ý chế độ ăn</button><button><i data-i="heart"></i>Lên kế hoạch vận động</button><button><i data-i="flask"></i>Tư vấn thuốc</button></div>
+ <div id="fp"></div>
+ <div class="inp"><input type="file" id="file" accept="image/*,.pdf" hidden>
+  <div class="box"><button id="clip" title="Đính kèm hồ sơ"><i data-i="clip"></i></button><input id="txt" type="text" placeholder="Nhập câu hỏi hoặc gửi thêm hồ sơ, kết quả xét nghiệm..."><button id="mic" title="Nói"><i data-i="mic"></i></button></div>
+  <button class="send" id="send" title="Gửi"><i data-i="send"></i></button></div>
+</main>
+<section class="panel">
+ <div class="ph"><i data-i="chart"></i><div><b>Phân tích sức khỏe &amp; Đầu ra từ AI</b><small>Tự động tổng hợp và cập nhật từ cuộc trò chuyện</small></div><button class="ib" id="rf" title="Làm mới"><i data-i="ref"></i></button><button class="ib mob" id="tc"><i data-i="chat"></i></button></div>
+ <div class="tabs"><button class="on"><i data-i="home"></i>Tổng quan</button><button><i data-i="bmi"></i>BMI</button><button><i data-i="heart"></i>Huyết áp</button><button><i data-i="bulb"></i>Lời khuyên</button></div>
+ <div id="pb" class="pb"></div>
+</section>
+</div>
+<div id="mnu"></div><div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="~/js/app.js"></script>
+</body>
+</html>

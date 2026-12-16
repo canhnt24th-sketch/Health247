@@ -1,0 +1,16 @@
+@model DashboardVm
+@{ ViewData["T"] = "Dashboard"; }
+<h2>Dashboard</h2>
+<div class="kp">
+<div class="card"><b>@Model.Users</b>Tài khoản</div><div class="card"><b>@Model.New7</b>Mới (7 ngày)</div>
+<div class="card"><b>@Model.Docs</b>Hồ sơ tải lên</div><div class="card"><b>@Model.Convs</b>Cuộc trò chuyện</div>
+<div class="card"><b>@Model.Metrics</b>Chỉ số ghi nhận</div><div class="card"><b>@Model.Ai</b>Lượt phân tích AI</div></div>
+<div class="g2"><div class="card"><b>Người dùng mới (14 ngày)</b><div class="cv"><canvas id="a"></canvas></div></div>
+<div class="card"><b>Lượt dùng AI (14 ngày)</b><div class="cv"><canvas id="b"></canvas></div></div></div>
+<div class="card"><b>Hồ sơ theo loại</b><div class="cv"><canvas id="c"></canvas></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},L=@Html.Raw(Model.Labels),T=@Html.Raw(Model.Types);
+function ln(id,l,d){new Chart($(id),{type:'line',data:{labels:L,datasets:[{label:l,data:d,borderColor:'#16a05a',backgroundColor:'#16a05a22',fill:true,tension:.3}]},options:{maintainAspectRatio:false}})}
+ln('a','Người dùng mới',@Html.Raw(Model.RegData));ln('b','Lượt dùng AI',@Html.Raw(Model.AiData));
+new Chart($('c'),{type:'bar',data:{labels:T.map(function(x){return x.k}),datasets:[{label:'Số hồ sơ',data:T.map(function(x){return x.n}),backgroundColor:'#16a05a'}]},options:{maintainAspectRatio:false}});
+</script>

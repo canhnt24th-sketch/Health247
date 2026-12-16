@@ -1,0 +1,10 @@
+@{ var a = ViewContext.RouteData.Values["controller"]?.ToString(); string C(string n) => a == n ? "on" : ""; }
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@ViewData["T"] – Quản trị Health247</title>
+<link rel="stylesheet" href="~/css/site.css" /><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script></head>
+<body class="adm"><aside><b>Health247 Admin</b>
+<a class="@C("Dashboard")" href="/Admin">Dashboard</a><a class="@C("Users")" href="/Admin/Users">Người dùng</a>
+<a class="@C("Data")" href="/Admin/Data">Dữ liệu &amp; hoạt động AI</a><a class="@C("Categories")" href="/Admin/Categories">Danh mục</a>
+<a class="@C("Logs")" href="/Admin/Logs">Nhật ký hệ thống</a><a class="@C("Settings")" href="/Admin/Settings">Cài đặt hệ thống</a>
+<a href="/">← Về ứng dụng</a><a href="/Account/Logout">Đăng xuất</a></aside>
+<main>@RenderBody()</main></body></html>

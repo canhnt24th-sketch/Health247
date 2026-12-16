@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Core.Database/Core.Database.csproj" />
+  <Project Path="Health247.Web/Health247.Web.csproj" />
+</Solution>

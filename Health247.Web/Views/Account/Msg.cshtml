@@ -1,0 +1,4 @@
+@{ Layout = "_Auth"; ViewData["T"] = "Health247"; }
+<p>@ViewBag.Text</p>
+@if (ViewBag.Dev != null) { <p class="nt">Chế độ phát triển (chưa cấu hình email): <a href="@ViewBag.Dev">mở liên kết đặt lại</a></p> }
+<a class="go" href="/Account/Login">Về trang đăng nhập</a>

@@ -1,0 +1,7 @@
+@{ ViewData["T"] = "Cài đặt hệ thống"; }
+<h2>Cài đặt hệ thống</h2>
+@if (TempData["Msg"] != null) { <p class="nt">@TempData["Msg"]</p> }
+<form method="post" class="card">@Html.AntiForgeryToken()
+<p><label><input type="checkbox" name="reg" value="true" @((bool)ViewBag.Reg ? "checked" : "")> Cho phép đăng ký tài khoản mới</label></p>
+<p><label><input type="checkbox" name="ai" value="true" @((bool)ViewBag.Ai ? "checked" : "")> Bật trợ lý AI</label></p>
+<button class="go">Lưu cài đặt</button></form>

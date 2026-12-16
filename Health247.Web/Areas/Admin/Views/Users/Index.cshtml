@@ -1,0 +1,17 @@
+@model List<UserRow>
+@{ ViewData["T"] = "Người dùng"; int page = (int)ViewBag.Page; int total = (int)ViewBag.Total; }
+<h2>Quản lý người dùng (@total)</h2>
+@if (TempData["Msg"] != null) { <p class="er">@TempData["Msg"]</p> }
+<form class="sr"><input name="q" value="@ViewBag.Q" placeholder="Tìm theo email hoặc tên"><button>Tìm</button></form>
+<table class="tbl"><tr><th>Email</th><th>Tên</th><th>Ngày tạo</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
+@foreach (var (u, admin) in Model)
+{
+    var locked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.UtcNow;
+    <tr><td>@u.Email</td><td>@u.DisplayName</td><td>@u.CreatedAt.ToString("dd/MM/yyyy")</td><td>@(admin ? "Admin" : "User")</td><td>@(locked ? "Đã khóa" : "Hoạt động")</td>
+    <td><form method="post" action="/Admin/Users/Act" class="inl">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@u.Id">
+    <button name="act" value="@(locked ? "unlock" : "lock")">@(locked ? "Mở khóa" : "Khóa")</button>
+    <button name="act" value="@(admin ? "user" : "admin")">@(admin ? "Bỏ Admin" : "Cấp Admin")</button>
+    <button name="act" value="delete" class="dng" onclick="return confirm('Xóa tài khoản này cùng toàn bộ dữ liệu?')">Xóa</button></form></td></tr>
+}
+</table>
+<p>@if (page > 1) { <a href="?q=@ViewBag.Q&page=@(page - 1)">‹ Trước</a> } @if (page * 20 < total) { <a href="?q=@ViewBag.Q&page=@(page + 1)">Sau ›</a> }</p>

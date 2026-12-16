@@ -1,0 +1,6 @@
+@{ Layout = "_Auth"; ViewData["T"] = "Đăng nhập Health247"; }
+<input type="hidden" name="returnUrl" value="@ViewBag.Ret">
+<input name="email" type="email" placeholder="Email" required autocomplete="username">
+<input name="password" type="password" placeholder="Mật khẩu" required autocomplete="current-password">
+<button class="go">Đăng nhập</button>
+<p class="nt"><a href="/Account/ForgotPassword">Quên mật khẩu?</a> · <a href="/Account/Register">Tạo tài khoản</a></p>

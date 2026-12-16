@@ -1,0 +1,11 @@
+@model List<string[]>
+@{ ViewData["T"] = "Dữ liệu và AI"; }
+<h2>Dữ liệu &amp; hoạt động AI</h2>
+<p class="nt">Chỉ hiển thị số lượng tổng hợp. Quản trị viên không xem nội dung bệnh án hay cuộc trò chuyện riêng tư của người dùng.</p>
+<table class="tbl"><tr><th>Tài khoản</th><th>Hồ sơ bệnh án</th><th>Chỉ số</th><th>Điều trị</th><th>Nhắc lịch</th><th>Lời khuyên</th><th>Chat</th><th>Lượt AI</th></tr>
+@foreach (var r in Model) { <tr>@foreach (var c in r) { <td>@c</td> }</tr> }
+</table>
+<h3 style="margin:16px 0 8px">Hồ sơ theo loại</h3>
+<table class="tbl"><tr><th>Loại</th><th>Số lượng</th></tr>
+@foreach (var r in (List<string[]>)ViewBag.TypeRows) { <tr><td>@r[0]</td><td>@r[1]</td></tr> }
+</table>

@@ -1,0 +1,13 @@
+@model List<Category>
+@{ ViewData["T"] = "Danh mục"; }
+<h2>Danh mục loại hồ sơ bệnh án</h2>
+<p class="nt">Danh mục này hiện trong ô "Loại hồ sơ" của form Hồ sơ bệnh án (người dùng tải lại trang để thấy thay đổi).</p>
+<form method="post" action="/Admin/Categories/Add" class="sr">@Html.AntiForgeryToken()<input name="name" placeholder="Tên loại hồ sơ mới" required><button class="go">Thêm</button></form>
+<table class="tbl"><tr><th>Tên</th><th>Trạng thái</th><th></th></tr>
+@foreach (var c in Model)
+{
+    <tr><td>@c.Name</td><td>@(c.Active ? "Đang dùng" : "Đã ẩn")</td>
+    <td><form method="post" action="/Admin/Categories/Act" class="inl">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id">
+    <button name="act" value="toggle">@(c.Active ? "Ẩn" : "Hiện")</button><button name="act" value="del" class="dng">Xóa</button></form></td></tr>
+}
+</table>
