@@ -61,11 +61,27 @@ public class StateService(AppDbContext db)
         if (hm <= 0) hm = 1.7;
         db.Profiles.Add(new UserProfile
         {
-            UserId = uid, Name = Str(me?["name"]), Dob = Str(me?["dob"]), Sex = Str(me?["sex"]), History = Str(me?["hist"]), Meds = Str(me?["meds"]), HeightM = hm,
-            Extra = new JsonObject { ["nid"] = root["nid"]?.DeepClone(), ["xid"] = root["xid"]?.DeepClone(), ["X"] = root["X"]?.DeepClone(), ["set"] = s?["set"]?.DeepClone() }.ToJsonString()
+            UserId = uid,
+            Name = Str(me?["name"]),
+            Dob = Str(me?["dob"]),
+            Sex = Str(me?["sex"]),
+            History = Str(me?["hist"]),
+            Meds = Str(me?["meds"]),
+            HeightM = hm,
+            Extra = new JsonObject { ["nid"] = root["nid"]?.DeepClone(), ["xid"] = root["xid"]?.DeepClone(), ["X"] = root["X"]?.DeepClone(), ["set"] = s?["set"]?.DeepClone(), ["me"] = me?.DeepClone() }.ToJsonString()
         });
         await db.SaveChangesAsync();
         await tx.CommitAsync();
+    }
+
+    // Hồ sơ cá nhân: cột có sẵn + các trường mới (cccd, phone, email, addr, blood, chronic, note...) lưu trong Extra
+    static JsonObject MergeMe(UserProfile? p, JsonObject extra)
+    {
+        var me = new JsonObject { ["name"] = p?.Name, ["dob"] = p?.Dob, ["sex"] = p?.Sex, ["hist"] = p?.History, ["meds"] = p?.Meds };
+        if (extra["me"] is JsonObject saved)
+            foreach (var kv in saved)
+                if (!me.ContainsKey(kv.Key)) me[kv.Key] = kv.Value?.DeepClone();
+        return me;
     }
 
     public async Task<JsonObject?> LoadAsync(string uid)
@@ -98,7 +114,7 @@ public class StateService(AppDbContext db)
             ["tx"] = Arr(txs, t => new JsonObject { ["id"] = t.ClientId, ["date"] = t.Date, ["title"] = t.Title, ["doc"] = t.Doctor, ["note"] = t.Note }),
             ["rm"] = Arr(rms, r => new JsonObject { ["id"] = r.ClientId, ["date"] = r.Date, ["time"] = r.Time, ["title"] = r.Title, ["done"] = r.Done }),
             ["adv"] = Arr(advs, a => new JsonObject { ["c"] = a.Category, ["t"] = a.Text, ["s"] = a.Progress, ["cr"] = a.CreatedLabel, ["du"] = a.DueLabel }),
-            ["me"] = new JsonObject { ["name"] = p?.Name, ["dob"] = p?.Dob, ["sex"] = p?.Sex, ["hist"] = p?.History, ["meds"] = p?.Meds },
+            ["me"] = MergeMe(p, extra),
             ["set"] = extra["set"]?.DeepClone() ?? new JsonObject()
         };
         return new JsonObject { ["C"] = C, ["S"] = S, ["nid"] = extra["nid"]?.DeepClone(), ["xid"] = extra["xid"]?.DeepClone(), ["X"] = extra["X"]?.DeepClone() };
