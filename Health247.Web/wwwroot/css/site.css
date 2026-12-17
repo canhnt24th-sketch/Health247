@@ -1719,6 +1719,7 @@ body.adm {
     overflow: hidden;
     text-overflow: ellipsis
 }
+
 .brand .logo {
     width: 54px;
     height: 54px;
@@ -1737,3 +1738,759 @@ body.adm {
         object-fit: contain;
         display: block;
     }
+/* =====================================================================
+   CHỈ SỐ SỨC KHỎE – GIAO DIỆN MỚI  (đặt ở CUỐI wwwroot/css/site.css)
+   Muốn xanh lá như phần còn lại: đổi --mp và --mp2 thành var(--g)
+   ===================================================================== */
+.app {
+    --mp: #1677c8;
+    --mp2: #12a9bd;
+    --mgrad: linear-gradient(135deg, var(--mp2), var(--mp));
+    --msoft: color-mix(in srgb, var(--mp) 9%, transparent)
+}
+
+/* ---- Khung trang: chỉ áp dụng khi đang mở mục Chỉ số ---- */
+#mpn {
+    display: none
+}
+
+.app:has(.chat.pgv .mt) .chat {
+    background: var(--bg);
+    border-right: 0
+}
+
+.app:has(.chat.pgv .mt) .panel > .ph,
+.app:has(.chat.pgv .mt) .panel > .tabs,
+.app:has(.chat.pgv .mt) .panel > .pb {
+    display: none
+}
+
+.app:has(.chat.pgv .mt) #mpn {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 16px 16px 4px
+}
+
+#mpn > * {
+    flex: none
+}
+
+.chat.pgv > #pg:has(.mt) {
+    padding: 0 12px 16px 16px
+}
+
+.mt {
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+    .mt .sp {
+        flex: 1
+    }
+
+/* ---- Đầu trang (kéo ngang cả cột giữa và cột phải) ---- */
+.mth {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0 0
+}
+
+@media(min-width:500px) {
+    .app:has(.chat.pgv .mt) {
+        position: relative
+    }
+
+        .app:has(.chat.pgv .mt) .mth {
+            position: absolute;
+            top: 0;
+            left: 19%;
+            right: 0;
+            height: 72px;
+            padding: 0 20px 0 16px;
+            z-index: 2
+        }
+
+    .app.c:has(.chat.pgv .mt) .mth {
+        left: 68px
+    }
+
+    .app:has(.chat.pgv .mt) .chat,
+    .app:has(.chat.pgv .mt) .panel {
+        padding-top: 72px
+    }
+}
+
+.mtbot {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--msoft);
+    font-size: 27px;
+    line-height: 1
+}
+
+    .mtbot.big {
+        width: 62px;
+        height: 62px;
+        font-size: 36px;
+        background: var(--c)
+    }
+
+.mtti {
+    flex: 1;
+    min-width: 0
+}
+
+    .mtti h2 {
+        font-size: 20px;
+        line-height: 1.3
+    }
+
+    .mtti p {
+        font-size: 13px;
+        color: var(--m)
+    }
+
+.mtib {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%
+}
+
+    .mtib:hover {
+        background: var(--msoft)
+    }
+
+.mtdot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e5322d
+}
+
+.mtu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap
+}
+
+/* ---- 4 tab ---- */
+.mtt {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 14px;
+    overflow-x: auto
+}
+
+    .mtt button {
+        flex: 1 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 6px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap
+    }
+
+        .mtt button:hover {
+            background: var(--msoft)
+        }
+
+        .mtt button.on {
+            background: var(--mgrad);
+            color: #fff
+        }
+
+    .mtt .ic {
+        width: 16px;
+        height: 16px
+    }
+
+.mtp {
+    display: none
+}
+
+.mt[data-m="0"] .mtp0, .mt[data-m="1"] .mtp1, .mt[data-m="2"] .mtp2, .mt[data-m="3"] .mtp3 {
+    display: block
+}
+
+/* ---- Form nhập chỉ số ---- */
+.mfm, .mhw, .mt .mcd, #mpn .mcd {
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 14px;
+    padding: 14px;
+    min-width: 0;
+    box-shadow: 0 1px 3px #0000000d
+}
+
+.mfh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+#pg .mfh h3 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--t)
+}
+
+.mfh > .ic {
+    color: var(--mp);
+    width: 24px;
+    height: 24px
+}
+
+.mpl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    white-space: nowrap
+}
+
+    .mpl b {
+        font-weight: 600
+    }
+
+    .mpl .ic {
+        width: 17px;
+        height: 17px
+    }
+
+    .mpl.t {
+        border: 1px solid var(--b);
+        border-radius: 10px;
+        background: var(--msoft)
+    }
+
+.mfg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px
+}
+
+@media(max-width:499px) {
+    .mfg {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+.mfc {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    min-width: 0
+}
+
+.mfi, .mhic {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--msoft);
+    color: var(--mp)
+}
+
+.mfg .mfc:nth-child(1) .mfi {
+    color: #e5322d
+}
+
+.mfg .mfc:nth-child(7) .mfi {
+    color: #8b5cf6
+}
+
+.mfb {
+    flex: 1;
+    min-width: 0
+}
+
+.mfl {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px
+}
+
+    .mfl small {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--m)
+    }
+
+.mfr {
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+    .mfr i {
+        font-style: normal;
+        color: var(--m)
+    }
+
+.mfx, .mfta {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 9px;
+    color: var(--t);
+    font: inherit;
+    font-weight: 600
+}
+
+.mfta {
+    font-weight: 400;
+    resize: vertical;
+    min-height: 58px
+}
+
+    .mfx::placeholder, .mfta::placeholder {
+        color: var(--m);
+        font-weight: 400;
+        opacity: .7
+    }
+
+    .mfx:focus, .mfta:focus {
+        border-color: var(--mp);
+        box-shadow: 0 0 0 3px var(--msoft)
+    }
+
+.mfu {
+    flex: none;
+    font-size: 12px;
+    color: var(--m);
+    white-space: nowrap
+}
+
+.mbv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--msoft)
+}
+
+    .mbv > span:first-child {
+        font-size: 17px;
+        font-weight: 700
+    }
+
+.mbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px
+}
+
+    .mbar .sp {
+        flex: 1
+    }
+
+.mbo, .mbp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600
+}
+
+.mbo {
+    background: var(--c);
+    border: 1px solid var(--b);
+    color: var(--mp)
+}
+
+.mbp {
+    background: var(--mgrad);
+    color: #fff
+}
+
+/* ---- Nhãn trạng thái ---- */
+.mb {
+    display: inline-block;
+    min-width: 84px;
+    text-align: center;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap
+}
+
+    .mb.g, .mch.g {
+        background: #12a39a1f;
+        color: #0d9488
+    }
+
+    .mb.y, .mch.y {
+        background: #e0a41f26;
+        color: #b77905
+    }
+
+    .mb.r, .mch.r {
+        background: #e5322d1f;
+        color: #e5322d
+    }
+
+    .mb.n {
+        background: #8884;
+        color: var(--m)
+    }
+
+/* ---- Lịch sử ---- */
+.mtic {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px
+}
+
+.mfh .mtic {
+    background: var(--mgrad);
+    color: #fff
+}
+
+.mhs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--b);
+    border-radius: 10px
+}
+
+    .mhs:focus-within {
+        border-color: var(--mp)
+    }
+
+    .mhs input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 0;
+        color: var(--t)
+    }
+
+.mhi {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--b);
+    border-radius: 12px
+}
+
+.mhb {
+    flex: 1;
+    min-width: 0
+}
+
+.mht {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-bottom: 8px
+}
+
+    .mht span {
+        font-size: 12px;
+        color: var(--m)
+    }
+
+.mhch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.mch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #8882;
+    font-size: 12px
+}
+
+    .mch .ic {
+        width: 14px;
+        height: 14px
+    }
+
+.mhn {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px
+}
+
+    .mhn .ic {
+        width: 14px;
+        height: 14px
+    }
+
+.mmore {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    font-weight: 600;
+    color: var(--mp)
+}
+
+/* ---- Biểu đồ ---- */
+.msel {
+    padding: 5px 8px;
+    border: 1px solid var(--b);
+    border-radius: 9px;
+    background: var(--c);
+    color: var(--t);
+    font-size: 12px
+}
+
+.mcg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px
+}
+
+    .mcg .mcd:first-child {
+        grid-column: 1/-1
+    }
+
+.mct {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px
+}
+
+.mcv {
+    position: relative;
+    height: 195px
+}
+
+.mcn {
+    display: grid;
+    place-items: center;
+    height: 100%
+}
+
+/* ---- Cột phải ---- */
+.msh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 15px
+}
+
+    .msh .msel {
+        margin-left: auto
+    }
+
+.msi {
+    display: grid;
+    color: var(--mp)
+}
+
+.mif {
+    display: grid;
+    color: var(--m)
+}
+
+    .mif .ic {
+        width: 17px;
+        height: 17px
+    }
+
+.mov {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px
+}
+
+    .mov > div:last-child {
+        flex: 1;
+        min-width: 270px
+    }
+
+.mrg {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    flex: none;
+    margin: 0 auto;
+    color: var(--mp)
+}
+
+    .mrg.k-g {
+        color: #0d9488
+    }
+
+    .mrg.k-y {
+        color: #d99106
+    }
+
+    .mrg.k-r {
+        color: #e5322d
+    }
+
+    .mrg.k-n {
+        color: var(--m)
+    }
+
+    .mrg svg {
+        display: block;
+        width: 100%;
+        height: 100%
+    }
+
+.mrt {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    line-height: 1.3
+}
+
+    .mrt span {
+        color: var(--t);
+        font-size: 13px
+    }
+
+    .mrt b {
+        font-size: 28px
+    }
+
+    .mrt em {
+        font-style: normal;
+        font-weight: 700
+    }
+
+.mrw {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--b);
+    font-size: 13px
+}
+
+    .mrw:last-child {
+        border: 0
+    }
+
+.mri {
+    display: grid;
+    color: var(--mp)
+}
+
+.mrw:nth-child(1) .mri {
+    color: #e5322d
+}
+
+.mrw:nth-child(4) .mri {
+    color: #8b5cf6
+}
+
+.mrn {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap
+}
+
+.mrw .mb {
+    min-width: 76px;
+    padding: 3px 6px
+}
+
+.mrv {
+    min-width: 84px;
+    white-space: nowrap
+}
+
+    .mrv small {
+        color: var(--m)
+    }
+
+#mpn .mai {
+    background: color-mix(in srgb, var(--mp2) 9%, var(--c))
+}
+
+.mab {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px
+}
+
+.mai ul {
+    flex: 1;
+    list-style: none
+}
+
+.mai li {
+    display: flex;
+    gap: 8px;
+    margin: 7px 0;
+    font-size: 13px
+}
+
+    .mai li .ic {
+        width: 17px;
+        height: 17px;
+        color: var(--mp)
+    }
+
+    .mai li.r .ic {
+        color: #e5322d
+    }
+
+    .mai li.y .ic {
+        color: #d99106
+    }
+
+.mtb {
+    margin: 12px 0 8px
+}

@@ -22,16 +22,30 @@ public static class DbSeeder
         foreach (var r in new[] { "Admin", "User" })
             if (!await roles.RoleExistsAsync(r)) await roles.CreateAsync(new Role { Name = r });
 
-        // Admin đầu tiên lấy từ User Secrets / biến môi trường, KHÔNG hardcode trong source
-        var email = cfg["Seed:AdminEmail"];
-        var password = cfg["Seed:AdminPassword"];
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) return;
+        // Admin lấy từ User Secrets / biến môi trường, KHÔNG hardcode trong source
+        var email = cfg["Seed:AdminEmail"]?.Trim();
+        if (string.IsNullOrWhiteSpace(email)) return;
 
+        var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
         var users = sp.GetRequiredService<UserManager<User>>();
-        if (await users.FindByEmailAsync(email) != null) return;
-
-        var admin = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = "Admin" };
-        var result = await users.CreateAsync(admin, password);
-        if (result.Succeeded) await users.AddToRoleAsync(admin, "Admin");
+        var admin = await users.FindByEmailAsync(email);
+        if (admin == null)
+        {
+            var password = cfg["Seed:AdminPassword"];
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                log.LogWarning("Chưa có Seed:AdminPassword nên không tạo được tài khoản {Email}", email);
+                return;
+            }
+            admin = new User { UserName = email, Email = email, EmailConfirmed = true, DisplayName = "Admin" };
+            var result = await users.CreateAsync(admin, password);
+            if (!result.Succeeded)
+            {
+                log.LogWarning("Không tạo được tài khoản Admin: {Errors}", string.Join(" ", result.Errors.Select(e => e.Description)));
+                return;
+            }
+        }
+        // Tài khoản đã đăng ký từ trước cũng được cấp quyền
+        if (!await users.IsInRoleAsync(admin, "Admin")) await users.AddToRoleAsync(admin, "Admin");
     }
 }

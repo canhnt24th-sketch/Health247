@@ -20,7 +20,7 @@
           sizes="48x48"
           href="/images/favicon.png?v=2">
     <meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
-    <link rel="stylesheet" href="~/css/site.css?v=3" />
+    <link rel="stylesheet" href="~/css/site.css?v=4" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -75,7 +75,7 @@
             </div>
         </main>
         <section class="panel">
-            <div class="ph"><i data-i="chart"></i><div><b>Phân tích sức khỏe &amp; Đầu ra từ AI</b><small>Tự động tổng hợp và cập nhật từ cuộc trò chuyện</small></div><button class="ib" id="rf" title="Làm mới"><i data-i="ref"></i></button><button class="ib mob" id="tc"><i data-i="chat"></i></button></div>
+            <div class="ph"><i data-i="chart"></i><div><b>Phân tích sức khỏe &amp; Đầu ra</b><small>Tự động tổng hợp và cập nhật từ cuộc trò chuyện</small></div><button class="ib" id="rf" title="Làm mới"><i data-i="ref"></i></button><button class="ib mob" id="tc"><i data-i="chat"></i></button></div>
             <div class="tabs"><button class="on"><i data-i="home"></i>Tổng quan</button><button><i data-i="bmi"></i>BMI</button><button><i data-i="heart"></i>Huyết áp</button><button><i data-i="bulb"></i>Lời khuyên</button></div>
             <div id="pb" class="pb"></div>
         </section>
@@ -84,6 +84,6 @@
     <div id="toast"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="~/js/app.js?v=3"></script>
+    <script src="~/js/app.js?v=5"></script>
 </body>
 </html>
