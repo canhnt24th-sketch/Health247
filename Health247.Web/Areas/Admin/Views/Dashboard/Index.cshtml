@@ -9,12 +9,23 @@
     string Cls(int t) => t > 0 ? "pill up" : t < 0 ? "pill down" : "pill";
     string Pct(int t) => (t > 0 ? "▲ +" : t < 0 ? "▼ " : "") + t + "%";
 }
-<div class="head">
+<div class="head dh">
     <div>
         <h1 style="color: #007BFF; font-weight: bold;">
             DASHBOARD
         </h1>
     </div>
+    <div class="dh-quick">
+        <button type="button" class="dh-q blue" title="Làm mới số liệu" aria-label="Làm mới số liệu" onclick="location.reload()"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" /></svg></button>
+        <a class="dh-q green" href="/Admin/Categories" title="Thêm danh mục" aria-label="Thêm danh mục"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></a>
+        <a class="dh-q orange" href="/Admin/Logs" title="Xem nhật ký hệ thống" aria-label="Xem nhật ký hệ thống"><svg><use href="#i-log" /></svg></a>
+        <a class="dh-q purple" href="/Admin/Settings" title="Cài đặt hệ thống" aria-label="Cài đặt hệ thống"><svg><use href="#i-gear" /></svg></a>
+    </div>
+    <div class="dh-clock"><b id="dhT">--:--:--</b><small id="dhD">&nbsp;</small></div>
+    <form class="dh-search" method="get" action="/Admin/Users" role="search">
+        <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" /></svg>
+        <input type="text" name="q" placeholder="Tìm người dùng theo email hoặc tên..." autocomplete="off" aria-label="Tìm người dùng">
+    </form>
     <details class="dd range">
         <summary><svg><use href="#i-cal" /></svg>@Model.From.ToString("dd/MM/yyyy") – @Model.To.ToString("dd/MM/yyyy") ▾</summary>
         <form method="get" action="/Admin">
@@ -68,6 +79,17 @@
         }
     </section>
 </div>
+<script>
+    (function () {
+        var t = document.getElementById('dhT'), d = document.getElementById('dhD');
+        function tick() {
+            var n = new Date();
+            t.textContent = n.toLocaleTimeString('vi-VN', { hourCycle: 'h23' });
+            d.textContent = n.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
+        }
+        tick(); setInterval(tick, 1000);
+    })();
+</script>
 <script>
     Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
     Chart.defaults.font.size = 13;

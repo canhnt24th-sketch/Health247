@@ -116,7 +116,7 @@ body.adm {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 12px 22px;
+    padding: 7px 22px;
     background: #fff;
     border-bottom: 1px solid var(--b)
 }
@@ -128,8 +128,8 @@ body.adm {
 .aib {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: 50%;
     background: none;
@@ -167,14 +167,18 @@ body.adm {
 .adm header summary em {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: var(--g);
     color: #fff;
     font-style: normal;
     font-weight: 800;
-    font-size: 18px
+    font-size: 16px
+}
+
+.adm header summary span {
+    line-height: 1.25
 }
 
 .dd small, .act small {
@@ -538,5 +542,186 @@ body.adm {
 
     .kpi span:not(.ico) {
         white-space: normal
+    }
+}
+
+/* HEALTH247 ADMIN - COMPACT SIDEBAR MENU */
+
+/* Thu gọn khoảng cách giữa các mục */
+body.adm aside nav {
+    gap: 3px !important;
+}
+
+    /* Giảm chiều cao từng tab */
+    body.adm aside nav a {
+        padding: 9px 12px !important;
+        min-height: 43px;
+        gap: 10px !important;
+        font-size: 15px !important;
+        line-height: 1.3 !important;
+        border-radius: 9px !important;
+    }
+
+        /* Icon menu */
+        body.adm aside nav a svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+
+    /* Mũi tên bên phải */
+    body.adm aside nav i {
+        font-size: 17px !important;
+    }
+
+/* Giảm khoảng cách tổng thể sidebar */
+body.adm aside {
+    gap: 10px !important;
+    padding: 15px 12px !important;
+}
+
+    /* Logo và tên Admin */
+    body.adm aside .abrand {
+        padding-bottom: 5px !important;
+        gap: 10px !important;
+    }
+
+        body.adm aside .abrand img {
+            width: 44px;
+            height: 44px;
+        }
+
+        /* Chữ thương hiệu */
+        body.adm aside .abrand b {
+            font-size: 16px !important;
+        }
+
+        body.adm aside .abrand small {
+            font-size: 12px !important;
+        }
+
+/* Dashboard: hàng tiêu đề + tác vụ nhanh + đồng hồ + tìm kiếm */
+.head.dh {
+    --ctl: 37px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 14px
+}
+
+.dh h1 {
+    white-space: nowrap
+}
+
+.dh-quick {
+    display: flex;
+    gap: 8px;
+    margin-left: 28px;
+    flex: none
+}
+
+.dh-q {
+    display: grid;
+    place-items: center;
+    width: var(--ctl);
+    height: var(--ctl);
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .15s, box-shadow .15s, filter .15s
+}
+
+    .dh-q:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px #0f1b3d1f;
+        filter: brightness(.96)
+    }
+
+.dh-clock {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--ctl);
+    padding: 0 14px;
+    background: #fff;
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    text-align: center
+}
+
+    .dh-clock b {
+        font: 700 15px/1.15 Inter, system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: .04em;
+        color: var(--t)
+    }
+
+    .dh-clock small {
+        display: block;
+        margin-top: 1px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        color: var(--m);
+        text-transform: capitalize
+    }
+
+.dh-search {
+    flex: 1 1 280px;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--ctl);
+    padding: 0 14px;
+    background: #fff;
+    border: 1.5px solid #bcd6fb;
+    border-radius: 12px;
+    color: #1769e8;
+    transition: border-color .15s, box-shadow .15s
+}
+
+    .dh-search:focus-within {
+        border-color: #1769e8;
+        box-shadow: 0 0 0 3px #1769e826
+    }
+
+    .dh-search input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        background: none;
+        color: var(--t);
+        font-weight: 500
+    }
+
+        .dh-search input::placeholder {
+            color: #8aa0bf;
+            font-weight: 400
+        }
+
+.head.dh .range {
+    flex: none
+}
+
+    .head.dh .range summary {
+        height: var(--ctl);
+        padding: 0 14px;
+        border-radius: 12px;
+        white-space: nowrap
+    }
+
+@media(max-width:1200px) {
+    .head.dh {
+        flex-wrap: wrap
+    }
+
+    .dh-quick {
+        margin-left: 12px
+    }
+
+    .dh-search {
+        order: 9;
+        flex-basis: 100%
     }
 }

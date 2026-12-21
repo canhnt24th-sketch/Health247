@@ -3499,3 +3499,34 @@ body.adm .dash-chart-box {
     .side .mn {
         color: #334155;
     }
+
+/* HEALTH247 - ADMIN DASHBOARD KPI COLORS */
+body.adm .dash-kpis > .dash-kpi:nth-child(1) {
+    background: #EDF5FF !important;
+    border: 1px solid #D8E8FF !important;
+}
+
+body.adm .dash-kpis > .dash-kpi:nth-child(2) {
+    background: #EAF9F1 !important;
+    border: 1px solid #D2F0DF !important;
+}
+
+body.adm .dash-kpis > .dash-kpi:nth-child(3) {
+    background: #FFF5E8 !important;
+    border: 1px solid #F8E4C7 !important;
+}
+
+body.adm .dash-kpis > .dash-kpi:nth-child(4) {
+    background: #F3EEFF !important;
+    border: 1px solid #E4D9FF !important;
+}
+
+body.adm .dash-kpis > .dash-kpi:nth-child(5) {
+    background: #E9F8FA !important;
+    border: 1px solid #D0EEF1 !important;
+}
+
+body.adm .dash-kpis > .dash-kpi:nth-child(6) {
+    background: #FFF0F5 !important;
+    border: 1px solid #F8DCE7 !important;
+}
