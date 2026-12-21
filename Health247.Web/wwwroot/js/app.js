@@ -456,15 +456,17 @@ ${cd('pen', 'Ghi chú <small>(tùy chọn)</small>', 0, '<textarea class="mfta" 
     let CV = 'chat';
     function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
     document.querySelectorAll('.side nav a,.bot a').forEach(a => { if (a.dataset.v) a.onclick = () => go(a.dataset.v) });
-    if (AUTH) { const d = document.body.dataset; $('.bot').insertAdjacentHTML('afterbegin', '<a href="/Account/Profile" class="usr"><span class="av">' + UAV + '</span><span class="tx">' + esc(d.name || '') + '</span></a>' + (d.admin == '1' ? '<a href="/Admin">' + ic('chart') + '<span class="tx">Trang quản trị</span></a>' : '')) }
-    $('#pg').onsubmit = async e => {
-        e.preventDefault(); const f = e.target, k = f.dataset.k, d = Object.fromEntries(new FormData(f));
-        if (k == 'met') { const v = +d.v; if (d.k == 'bp') S.bp.push([short(), v, +d.v2 || 0, +d.hr || '–']); else if (d.k == 'wt') S.bmi.push([short(), v]); else if (d.k == 'ht') S.h = v > 3 ? v / 100 : v; else S.lab.push({ d: short(), k: d.k, v: v, u: 'mmol/L' }); tab() }
-        else if (k == 'me') S.me = Object.assign(S.me || {}, d);
-        else if (k == 'pf') { const cm = +d.cm, kg = +d.kg; delete d.cm; delete d.kg; S.me = Object.assign(S.me || {}, d); if (cm > 0) S.h = +(cm / 100).toFixed(3); const last = S.bmi.length ? +S.bmi[S.bmi.length - 1][1] : 0; if (kg > 0 && kg != last) S.bmi.push([short(), kg]); tab() }
-        else { const fl = d.file; delete d.file; const r = Object.assign({ id: Date.now() }, d); if (fl && fl.size) { if (fl.size > 10485760 || !(fl.type == 'application/pdf' || fl.type.startsWith('image/'))) return toast('Chỉ nhận PDF hoặc ảnh, tối đa 10 MB'); r.fn = fl.name; if (fl.type == 'application/pdf') { try { r.txt = (await pdfText(fl)).slice(0, 6000) } catch (x) { } } } S[k].push(r) }
-        save(); toast('Đã lưu'); go(CV)
-    };
+    if (AUTH) {
+        const d = document.body.dataset;
+
+        $('.bot').insertAdjacentHTML(
+            'afterbegin',
+            '<a href="/Account/Profile" class="usr">' +
+            '<span class="av">' + UAV + '</span>' +
+            '<span class="tx">' + esc(d.name || '') + '</span>' +
+            '</a>'
+        );
+    }
     $('#pg').onclick = e => {
         const b = e.target.closest('[data-x]'), c = e.target.dataset.d, n = e.target.closest('[data-go]');
         if (b) { const p = b.dataset.x.split(':'); S[p[0]] = S[p[0]].filter(r => r.id != p[1]); save(); go(CV) }

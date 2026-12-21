@@ -7,5 +7,6 @@ namespace Health247.Web.Areas.Admin.Controllers;
 [Area("Admin"), AdminOnly]
 public class DashboardController(AdminStats stats) : Controller
 {
-    public async Task<IActionResult> Index() => View(await stats.DashboardAsync());
+    public async Task<IActionResult> Index(DateTime? from, DateTime? to) =>
+        View(await stats.DashboardAsync(from, to));
 }

@@ -1,16 +1,97 @@
 @model DashboardVm
-@{ ViewData["T"] = "Dashboard"; }
-<h2>Dashboard</h2>
-<div class="kp">
-<div class="card"><b>@Model.Users</b>Tài khoản</div><div class="card"><b>@Model.New7</b>Mới (7 ngày)</div>
-<div class="card"><b>@Model.Docs</b>Hồ sơ tải lên</div><div class="card"><b>@Model.Convs</b>Cuộc trò chuyện</div>
-<div class="card"><b>@Model.Metrics</b>Chỉ số ghi nhận</div><div class="card"><b>@Model.Ai</b>Lượt phân tích AI</div></div>
-<div class="g2"><div class="card"><b>Người dùng mới (14 ngày)</b><div class="cv"><canvas id="a"></canvas></div></div>
-<div class="card"><b>Lượt dùng AI (14 ngày)</b><div class="cv"><canvas id="b"></canvas></div></div></div>
-<div class="card"><b>Hồ sơ theo loại</b><div class="cv"><canvas id="c"></canvas></div></div>
+@{
+    ViewData["T"] = "Dashboard";
+    var cards = new (int N, string Text, string Icon, string Color)[] {
+       (Model.Users, "Tài khoản", "users", "blue"), (Model.New7, "Mới (7 ngày)", "users", "green"),
+       (Model.Docs, "Hồ sơ tải lên", "doc", "orange"), (Model.Convs, "Cuộc trò chuyện", "chat", "purple"),
+       (Model.Metrics, "Chỉ số ghi nhận", "pulse", "blue") };
+    var days = (Model.To - Model.From).Days + 1;
+    string Cls(int t) => t > 0 ? "pill up" : t < 0 ? "pill down" : "pill";
+    string Pct(int t) => (t > 0 ? "▲ +" : t < 0 ? "▼ " : "") + t + "%";
+}
+<div class="head">
+    <div>
+        <h1 style="color: #007BFF; font-weight: bold;">
+            DASHBOARD
+        </h1>
+    </div>
+    <details class="dd range">
+        <summary><svg><use href="#i-cal" /></svg>@Model.From.ToString("dd/MM/yyyy") – @Model.To.ToString("dd/MM/yyyy") ▾</summary>
+        <form method="get" action="/Admin">
+            <label>Từ ngày <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")"></label>
+            <label>Đến ngày <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")"></label>
+            <button class="go">Áp dụng</button>
+        </form>
+    </details>
+</div>
+<div class="kpis">
+    @for (var i = 0; i < cards.Length; i++)
+    {
+        var c = cards[i];
+        <div class="abox kpi">
+            <span class="ico @c.Color"><svg><use href="#i-@c.Icon" /></svg></span>
+            <div><strong>@c.N</strong><span>@c.Text</span><em class="@Cls(Model.Trend[i])">@Pct(Model.Trend[i])</em></div>
+        </div>
+    }
+</div>
+<div class="two">
+    @foreach (var ch in new[] { (Id: "a", Title: "Người dùng mới", Icon: "users", T: Model.Trend[0]), (Id: "b", Title: "Lượt dùng AI", Icon: "chip", T: Model.AiTrend) })
+    {
+        <section class="abox">
+            <div class="bh">
+                <h3><svg><use href="#i-@ch.Icon" /></svg>@ch.Title (@days ngày)</h3>
+                <div class="cmp"><em class="@Cls(ch.T)">@Pct(ch.T)</em><small>so với @days ngày trước</small></div>
+            </div>
+            <div class="cv"><canvas id="@ch.Id"></canvas></div>
+        </section>
+    }
+</div>
+<div class="two">
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-data" /></svg>Hồ sơ theo loại</h3></div>
+        <div class="donut"><div class="aring"><canvas id="c"></canvas><p><b>@Model.Docs</b>Hồ sơ</p></div><ul id="lg"></ul></div>
+    </section>
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-clock" /></svg>Hoạt động gần đây</h3><a href="/Admin/Logs">Xem tất cả →</a></div>
+        @foreach (var x in Model.Recent)
+        {
+            <div class="act">
+                <span class="ico blue"><svg><use href="#i-@(x.Chat ? "chat" : "users")" /></svg></span>
+                <div><b>@x.Title</b><small>@x.Sub</small></div>
+                <time>@DateTime.SpecifyKind(x.At, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")</time>
+                <em class="pill @(x.Chat ? "info" : "up")">@(x.Chat ? "Chat" : "Đăng ký")</em>
+            </div>
+        }
+        @if (!Model.Recent.Any())
+        {
+            <p class="nt">Chưa có hoạt động.</p>
+        }
+    </section>
+</div>
 <script>
-var $=function(i){return document.getElementById(i)},L=@Html.Raw(Model.Labels),T=@Html.Raw(Model.Types);
-function ln(id,l,d){new Chart($(id),{type:'line',data:{labels:L,datasets:[{label:l,data:d,borderColor:'#16a05a',backgroundColor:'#16a05a22',fill:true,tension:.3}]},options:{maintainAspectRatio:false}})}
-ln('a','Người dùng mới',@Html.Raw(Model.RegData));ln('b','Lượt dùng AI',@Html.Raw(Model.AiData));
-new Chart($('c'),{type:'bar',data:{labels:T.map(function(x){return x.k}),datasets:[{label:'Số hồ sơ',data:T.map(function(x){return x.n}),backgroundColor:'#16a05a'}]},options:{maintainAspectRatio:false}});
+    Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+    Chart.defaults.font.size = 13;
+    var L = @Html.Raw(Model.Labels), T = @Html.Raw(Model.Types);
+    function line(id, label, data, color) {
+      new Chart(document.getElementById(id), { type: 'line',
+        data: { labels: L, datasets: [{ label: label, data: data, borderColor: color, backgroundColor: color + '22', pointBackgroundColor: '#fff', pointRadius: 4, fill: true, cubicInterpolationMode: 'monotone' }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, suggestedMax: 10, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+    }
+    line('a', 'Người dùng mới', @Html.Raw(Model.RegData), '#1769e8');
+    line('b', 'Lượt dùng AI', @Html.Raw(Model.AiData), '#8b3cf0');
+    var colors = ['#1769e8', '#10b46a', '#fb8c1e', '#8b3cf0', '#e0457b', '#0ea5c6'];
+    var total = T.reduce(function (s, x) { return s + x.n; }, 0);
+    new Chart(document.getElementById('c'), { type: 'doughnut',
+      data: { labels: total ? T.map(function (x) { return x.k; }) : ['Chưa có hồ sơ'],
+        datasets: [{ data: total ? T.map(function (x) { return x.n; }) : [1], backgroundColor: total ? T.map(function (x, i) { return colors[i % 6]; }) : ['#e4eaf5'], borderWidth: 0 }] },
+      options: { maintainAspectRatio: false, cutout: '76%', plugins: { legend: { display: false }, tooltip: { enabled: total > 0 } } } });
+    T.forEach(function (x, i) {
+      var li = document.createElement('li'), dot = document.createElement('i'), name = document.createElement('span'), pc = document.createElement('b');
+      dot.style.background = colors[i % 6];
+      name.textContent = x.k + ' (' + x.n + ')';
+      pc.textContent = (total ? Math.round(x.n * 100 / total) : 0) + '%';
+      li.append(dot, name, pc);
+      document.getElementById('lg').append(li);
+    });
 </script>
