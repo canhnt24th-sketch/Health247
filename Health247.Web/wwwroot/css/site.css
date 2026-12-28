@@ -3530,3 +3530,191 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
     background: #FFF0F5 !important;
     border: 1px solid #F8DCE7 !important;
 }
+/* =====================================================
+   SIDEBAR NGƯỜI DÙNG: NỀN XANH -> TRẮNG
+   ===================================================== */
+.app > .side {
+    background: var(--c) !important;
+    color: var(--t) !important;
+    border-right: 1px solid var(--b);
+}
+
+.side .brand small {
+    color: var(--m);
+    opacity: 1
+}
+
+.side .brand .logo {
+    box-shadow: 0 0 0 1px var(--b)
+}
+
+/* nút thu gọn, nút tìm kiếm / thêm chat */
+.side .ib {
+    background: color-mix(in srgb, var(--t) 7%, transparent);
+    color: var(--t)
+}
+
+.side .hh button, .side .mn {
+    color: var(--t)
+}
+
+/* menu: chữ + hover (hover đặt TRƯỚC .on để .on thắng) */
+.side nav a, .side .bot a, .side .hi {
+    color: var(--t)
+}
+
+    .side a:hover, .side .hi:hover {
+        background: color-mix(in srgb, var(--t) 7%, transparent)
+    }
+
+    .side a.on, .side .hi.on {
+        background: color-mix(in srgb, var(--g) 13%, transparent);
+        color: var(--g);
+        font-weight: 600
+    }
+
+/* đường kẻ, tiêu đề nhóm, giờ, ô tìm kiếm lịch sử */
+.side .hh, .side .bot {
+    border-color: var(--b)
+}
+
+.side .gl, .side .hi small {
+    color: var(--m);
+    opacity: 1
+}
+
+.side #q {
+    background: color-mix(in srgb, var(--t) 7%, transparent);
+    color: var(--t)
+}
+
+    .side #q::placeholder {
+        color: var(--m)
+    }
+
+.side .out {
+    color: #e5322d
+}
+/* =====================================================================
+   HEALTH247 – SỬA MẤT MÀU XANH BIỂN  (dán Ở CUỐI wwwroot/css/site.css)
+   ===================================================================== */
+
+/* 0. Khai báo lại bảng màu xanh biển (nguyên nhân chính làm mất màu) */
+:root {
+    --g: #1769e8; /* xanh biển chính */
+    --g-soft: #eaf2ff; /* nền xanh nhạt */
+    --g-line: #b9d3fa; /* viền xanh nhạt */
+    --g-track: #d3e3fb; /* nền vòng tròn điểm */
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+        --g-soft: #14284a;
+        --g-line: #2f5fae;
+        --g-track: #27436f;
+    }
+}
+
+:root[data-theme=dark] {
+    --g-soft: #14284a;
+    --g-line: #2f5fae;
+    --g-track: #27436f;
+}
+
+/* 1. Vòng 76/100: thanh chạy màu xanh + nền vòng rõ hơn (hết bị mờ) */
+.ring svg circle {
+    stroke-width: 10;
+}
+
+    .ring svg circle:first-child {
+        stroke: var(--g-track);
+    }
+
+    .ring svg circle + circle {
+        stroke: var(--g);
+        stroke-linecap: round;
+        animation: h247ring 1.2s ease-out;
+    }
+
+.rt em {
+    color: var(--g);
+}
+
+@keyframes h247ring {
+    from {
+        stroke-dasharray: 0 327;
+    }
+}
+
+/* 2. Viền các thẻ trong khung chat: xanh biển */
+.bub {
+    border: 1px solid var(--g-line);
+}
+
+    .bub.u {
+        background: var(--g-soft);
+        border-color: var(--g-line);
+    }
+
+    .bub h4 .ic {
+        color: var(--g);
+    }
+
+.mint {
+    background: var(--g-soft);
+    border: 1px solid var(--g-line);
+}
+
+/* 3. Tab menu phải (Tổng quan / BMI / Huyết áp / Lời khuyên): tab đang chọn màu xanh biển */
+.tabs {
+    border-color: var(--g-line);
+}
+
+    .tabs button.on {
+        background: var(--g);
+        color: #fff;
+        box-shadow: 0 2px 8px #1769e84d;
+    }
+
+        .tabs button.on .ic {
+            color: #fff;
+        }
+
+    .tabs button:not(.on):hover {
+        background: var(--g-soft);
+        color: var(--g);
+    }
+
+/* 4. Nút câu hỏi nhanh: viền + biểu tượng xanh biển */
+.chips button {
+    border: 1px solid var(--g);
+}
+
+    .chips button:hover {
+        background: var(--g-soft);
+        color: var(--g);
+    }
+
+.chips .ic {
+    color: var(--g);
+}
+
+/* 5. Ô nhập, nút gửi, menu trái đang chọn (cùng nguyên nhân mất --g) */
+.inp .box {
+    border: 1.5px solid var(--g);
+}
+
+    .inp .box:focus-within {
+        box-shadow: 0 0 0 3px #1769e833;
+    }
+
+.inp .send {
+    background: var(--g);
+    color: #fff;
+}
+
+.side a.on,
+.side .hi.on {
+    background: #e8f1ff;
+    color: #1769d2;
+}

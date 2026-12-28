@@ -20,7 +20,7 @@
           sizes="48x48"
           href="/images/favicon.png?v=2">
     <meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
-    <link rel="stylesheet" href="~/css/site.css?v=4" />
+    <link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -84,6 +84,6 @@
     <div id="toast"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="~/js/app.js?v=5"></script>
+    <script src="~/js/app.js?v=@DateTime.Now.Ticks"></script> 
 </body>
 </html>
