@@ -23,6 +23,53 @@
     <link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" />
     <link rel="stylesheet" href="~/css/explore.css?v=@DateTime.Now.Ticks" />
     <link rel="stylesheet" href="~/css/chat-avt.css?v=@DateTime.Now.Ticks" />
+    <style>
+            .side nav summary {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
+                border-radius: 10px;
+                cursor: pointer;
+                list-style: none;
+                white-space: nowrap;
+            }
+
+                .side nav summary::-webkit-details-marker {
+                    display: none;
+                }
+
+                .side nav summary::after {
+                    content: "▾";
+                    margin-left: auto;
+                }
+
+            .side nav .grp[open] summary::after {
+                content: "▴";
+            }
+
+            .side nav summary:hover {
+                background: #7f8c8d1a;
+            }
+
+            .side nav .grp a {
+                padding-left: 32px;
+            }
+
+            .side nav .grp:not([open]):has(a.on) summary {
+                background: #1769e81a;
+                color: #1769e8;
+                font-weight: 600;
+            }
+
+            .app.c .side nav summary::after {
+                display: none;
+            }
+
+            .app.c .side nav .grp a {
+                padding-left: 12px;
+            }
+    </style>
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -46,10 +93,13 @@
             <nav>
                 <a data-v="home"><i data-i="home"></i><span class="tx">Trang chủ</span></a>
                 <a class="on" data-v="chat"><i data-i="chat"></i><span class="tx">Trò chuyện AI</span></a>
-                <a data-v="rec"><i data-i="file"></i><span class="tx">Hồ sơ bệnh án</span></a>
-                <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
-                <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử khám</span></a>
-                <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
+                <details class="grp">
+                    <summary><i data-i="heart"></i><span class="tx">Sức khỏe của tôi</span></summary>
+                    <a data-v="rec"><i data-i="file"></i><span class="tx">Hồ sơ bệnh án</span></a>
+                    <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
+                    <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử khám</span></a>
+                    <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
+                </details>
                 <a id="exnav"><i data-i="search"></i><span class="tx">Khám phá</span></a>
             </nav>
             <div class="hh tx"><span>Lịch sử trò chuyện</span><span><button id="sbtn" title="Tìm kiếm"><i data-i="search"></i></button><button id="nbtn" title="Cuộc trò chuyện mới"><i data-i="plus"></i></button></span></div>

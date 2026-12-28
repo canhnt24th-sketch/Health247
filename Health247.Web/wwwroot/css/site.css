@@ -4114,3 +4114,52 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
 .vs-rx td:last-child { width: 1%; text-align: center }
 .vs-rx td .vs-btn { padding: 4px 9px }
 .vs-rx > .vs-btn { justify-self: start }
+
+
+/* Nhóm "Sức khỏe của tôi" */
+.side nav summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+}
+    .side nav summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .side nav summary::after {
+        content: "▾";
+        margin-left: auto;
+    }
+
+.side nav .grp[open] summary::after {
+    content: "▴";
+}
+
+.side nav summary:hover {
+    background: #7f8c8d1a;
+}
+
+.side nav .grp a {
+    padding-left: 32px;
+}
+
+/* đang ở trang con mà nhóm đóng thì vẫn tô sáng */
+.side nav .grp:not([open]):has(a.on) summary {
+    background: #1769e81a;
+    color: #1769e8;
+    font-weight: 600;
+}
+
+/* khi thanh bên thu nhỏ */
+.app.c .side nav summary::after {
+    display: none;
+}
+
+.app.c .side nav .grp a {
+    padding-left: 12px;
+}

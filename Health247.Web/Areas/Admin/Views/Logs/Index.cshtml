@@ -1,8 +1,96 @@
 @model List<AuditLog>
 @{ ViewData["T"] = "Nhật ký"; int page = (int)ViewBag.Page; int total = (int)ViewBag.Total; }
-<h2>Nhật ký hệ thống (@total)</h2>
-<form class="sr"><input name="q" value="@ViewBag.Q" placeholder="Lọc theo hành động, email, chi tiết"><button>Lọc</button></form>
-<table class="tbl"><tr><th>Thời gian (UTC)</th><th>Tài khoản</th><th>Hành động</th><th>Chi tiết</th></tr>
-@foreach (var l in Model) { <tr><td>@l.At.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@l.UserEmail</td><td>@l.Action</td><td>@l.Detail</td></tr> }
-</table>
-<p>@if (page > 1) { <a href="?q=@ViewBag.Q&page=@(page - 1)">‹ Trước</a> } @if (page * 50 < total) { <a href="?q=@ViewBag.Q&page=@(page + 1)">Sau ›</a> }</p>
+<div class="dt-head lg-head">
+    <h2><svg viewBox="0 0 24 24"><path d="M9 3h6v3H9zM9 4H5v17h14V4h-4M8 11h8M8 15h8M8 18h5" /></svg>Nhật ký hệ thống (@total)</h2>
+    <form class="sr lg-sr">
+        <label><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5" /></svg><input name="q" value="@ViewBag.Q" placeholder="Lọc theo hành động, email, chi tiết" aria-label="Lọc nhật ký"></label>
+        <button><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 9v7l-4-2v-5z" /></svg>Lọc</button>
+    </form>
+</div>
+<div class="two dt-top">
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-data" /></svg>Số lượng nhật ký theo hành động</h3></div>
+        <div class="donut"><div class="aring"><canvas id="mix"></canvas><p><b>@total</b>Nhật ký</p></div><ul id="mixLg"></ul></div>
+    </section>
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-pulse" /></svg>Nhật ký hệ thống (24 giờ gần nhất)</h3></div>
+        <div class="cv"><canvas id="h24"></canvas></div>
+    </section>
+</div>
+<section class="abox dt-scroll lg-list">
+    <table class="tbl dt-tbl">
+        <tr>
+            <th><svg><use href="#i-cal" /></svg>Thời gian (UTC)</th>
+            <th><svg viewBox="0 0 24 24"><path d="M12 11a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" /></svg>Tài khoản</th>
+            <th><svg><use href="#i-box" /></svg>Hành động</th>
+            <th><svg><use href="#i-info" /></svg>Chi tiết</th>
+        </tr>
+        @foreach (var l in Model)
+        {
+            <tr>
+                <td>@l.At.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                <td>@l.UserEmail</td>
+                <td><span class="lg-tag"><svg><use href="#i-@(l.Action.StartsWith("ai.") ? "chat" : "gear")" /></svg>@l.Action</span></td>
+                <td>@l.Detail</td>
+            </tr>
+        }
+    </table>
+    <p class="lg-pg">@if (page > 1) { <a href="?q=@ViewBag.Q&page=@(page - 1)">‹ Trước</a> } @if (page * 50 < total) { <a href="?q=@ViewBag.Q&page=@(page + 1)">Sau ›</a> }</p>
+</section>
+<script>
+    (function () {
+        var mix = @Html.Raw(ViewBag.Mix);
+        var colors = ['#0a7cff', '#7c2ae8', '#22a52e', '#fbbc0b', '#e0457b', '#0ea5c6'];
+        var total = mix.reduce(function (s, x) { return s + x.n; }, 0);
+        var fill = mix.map(function (x, i) { return colors[i % colors.length]; });
+        function pct(n) { return total ? +(n * 100 / total).toFixed(1) + '%' : '0%'; }
+        Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+
+        var onSlice = {
+            id: 'onSlice',
+            afterDatasetsDraw: function (c) {
+                var x = c.ctx;
+                x.save();
+                x.fillStyle = '#fff'; x.font = '700 12px Inter, sans-serif';
+                x.textAlign = 'center'; x.textBaseline = 'middle';
+                c.getDatasetMeta(0).data.forEach(function (a, i) {
+                    if (mix[i].n / total < 0.05) return;
+                    var p = a.tooltipPosition();
+                    x.fillText(pct(mix[i].n), p.x, p.y);
+                });
+                x.restore();
+            }
+        };
+        new Chart(document.getElementById('mix'), {
+            type: 'doughnut',
+            data: { labels: mix.map(function (x) { return x.k; }), datasets: [{ data: mix.map(function (x) { return x.n; }), backgroundColor: fill, borderWidth: 0 }] },
+            options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } },
+            plugins: [onSlice]
+        });
+        mix.forEach(function (x, i) {
+            var li = document.createElement('li'), dot = document.createElement('i'), name = document.createElement('span'), num = document.createElement('b');
+            dot.style.background = fill[i];
+            name.textContent = x.k;
+            num.textContent = x.n + ' (' + pct(x.n) + ')';
+            li.append(dot, name, num);
+            document.getElementById('mixLg').append(li);
+        });
+
+        new Chart(document.getElementById('h24'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(ViewBag.Hours),
+                datasets: [{
+                    label: 'Số nhật ký', data: @Html.Raw(ViewBag.HourData),
+                    borderColor: '#0a7cff', backgroundColor: '#0a7cff26', borderWidth: 3, fill: true,
+                    pointRadius: 4, pointBackgroundColor: '#fff', cubicInterpolationMode: 'monotone'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+            }
+        });
+    })();
+</script>
