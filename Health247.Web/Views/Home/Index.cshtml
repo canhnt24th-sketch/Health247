@@ -21,6 +21,7 @@
           href="/images/favicon.png?v=2">
     <meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
     <link rel="stylesheet" href="~/css/site.css?v=1@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/explore.css?v=1" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -48,6 +49,7 @@
                 <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
                 <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử khám</span></a>
                 <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
+                <a id="exnav"><i data-i="search"></i><span class="tx">Khám phá</span></a>
             </nav>
             <div class="hh tx"><span>Lịch sử trò chuyện</span><span><button id="sbtn" title="Tìm kiếm"><i data-i="search"></i></button><button id="nbtn" title="Cuộc trò chuyện mới"><i data-i="plus"></i></button></span></div>
             <input id="q" class="tx" placeholder="Tìm theo tên hoặc nội dung..." hidden>
@@ -74,6 +76,36 @@
                 <button class="send" id="send" title="Gửi"><i data-i="send"></i></button>
             </div>
         </main>
+        <section id="ex" aria-label="Khám phá cơ thể người">
+            <div class="stage">
+                <div id="c3d"></div>
+                <div class="sys">
+                    <button data-s="all">Tổng quan</button>
+                    <button data-s="xuong">Hệ xương</button>
+                    <button data-s="co">Hệ cơ</button>
+                    <button data-s="tuanhoan">Hệ tuần hoàn</button>
+                    <button data-s="hohap">Hệ hô hấp</button>
+                    <button data-s="tieuhoa">Hệ tiêu hóa</button>
+                    <button data-s="tietnieu">Hệ tiết niệu</button>
+                    <button data-s="thankinh">Hệ thần kinh</button>
+                    <button data-s="noitiet">Hệ nội tiết</button>
+                    <button data-s="sinhsan">Hệ sinh sản</button>
+                </div>
+                <div class="zoom"><button id="zin" title="Phóng to">+</button><button id="zout" title="Thu nhỏ">−</button><button id="zreset" title="Đặt lại">⟳</button></div>
+                <button id="pick" class="pick" hidden></button>
+            </div>
+            <div class="ana">
+                <b>🤖 Anatomy AI</b>
+                <div id="alog" class="log" aria-live="polite"></div>
+                <div class="sug">
+                    <button type="button">Tim hoạt động như thế nào?</button>
+                    <button type="button">Chức năng của phổi là gì?</button>
+                    <button type="button">Dạ dày tiêu hóa thức ăn ra sao?</button>
+                    <button type="button">Não bộ có vai trò gì?</button>
+                </div>
+                <form id="aform" class="ask"><input id="atxt" maxlength="1000" placeholder="Hỏi về cơ quan, chức năng..." aria-label="Câu hỏi"><button type="submit">Gửi</button></form>
+            </div>
+        </section>
         <section class="panel">
             <div class="ph"><i data-i="chart"></i><div><b>Phân tích sức khỏe &amp; Đầu ra</b><small>Tự động tổng hợp và cập nhật từ cuộc trò chuyện</small></div><button class="ib" id="rf" title="Làm mới"><i data-i="ref"></i></button><button class="ib mob" id="tc"><i data-i="chat"></i></button></div>
             <div class="tabs"><button class="on"><i data-i="home"></i>Tổng quan</button><button><i data-i="bmi"></i>BMI</button><button><i data-i="heart"></i>Huyết áp</button><button><i data-i="bulb"></i>Lời khuyên</button></div>
@@ -84,6 +116,8 @@
     <div id="toast"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="~/js/app.js?v=@DateTime.Now.Ticks"></script> 
+    <script src="~/js/app.js?v=@DateTime.Now.Ticks"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="~/js/explore.js?v=2"></script>
 </body>
 </html>
