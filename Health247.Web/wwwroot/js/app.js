@@ -60,17 +60,45 @@
     const end = f => { const b = $('#msgs'); if (f || b.scrollHeight - b.scrollTop - b.clientHeight < 400) b.scrollTop = b.scrollHeight };
     function draw() { $('#msgs').innerHTML = conv().m.map(msg).join(''); end(1) }
     async function say(parts) {
-        const c = conv(), box = $('#msgs'); box.insertAdjacentHTML('beforeend', '<div class="row" id="ty"><span class="av">🤖</span><div class="bub dots">Đang phân tích…</div></div>'); end(); parts = await parts; await sleep(200); const ty = $('#ty'); if (ty) ty.remove();
+        const c = conv(), box = $('#msgs'); box.insertAdjacentHTML('beforeend', '<div class="row" id="ty"><span class="av">🤖</span><div class="bub dots">Đang phân tích…</div></div>'); end(); parts = await parts; await sleep(0); const ty = $('#ty'); if (ty) ty.remove();
         const m = { r: 'a', h: '', t: now() }; c.m.push(m); let b = document.createElement('div'); if (cur == c.id) { box.insertAdjacentHTML('beforeend', msg(m)); b = box.lastElementChild.querySelector('.body') }
-        for (const p of parts) { m.h += p; b.insertAdjacentHTML('beforeend', p); end(); await sleep(450) } c.tm = m.t; hist()
+        for (const p of parts) { m.h += p; b.insertAdjacentHTML('beforeend', p); end(); await sleep(60) } c.tm = m.t; hist()
     }
     function ext(x) {
         const id = ++xid; X[id] = x; const li = x.k == 'lab' ? `<li>${esc(x.n)}: <b>${fmt(x.v)} ${esc(x.u)}</b></li><li>Ngày: <b>${day()}</b></li>` : x.k == 'bp' ? `<li>Huyết áp tâm thu: <b>${x.s}</b> mmHg</li><li>Huyết áp tâm trương: <b>${x.dia}</b> mmHg</li><li>Nhịp tim: <b>${x.hr ? x.hr + ' lần/phút' : 'chưa rõ'}</b></li><li>Ngày đo: <b>${day()}</b></li>` : `<li>Cân nặng: <b>${fmt(x.w)} kg</b></li><li>Chiều cao: <b>${fmt(x.h)} m</b></li><li>BMI: <b>${fmt(x.b)}</b> (${bmiSt(x.b)[0]})</li>`;
         return `<div class="ext" data-x="${id}"><b>Dữ liệu AI trích xuất – chờ bạn xác nhận</b><ul>${li}</ul><button class="ok" data-ok="${id}">Xác nhận và lưu</button><button data-no="${id}">Bỏ qua</button></div>`
     }
     const done = (id, h) => { const re = new RegExp(`<div class="ext" data-x="${id}">[\\s\\S]*?</div>`); C.forEach(c => c.m.forEach(m => m.h = m.h.replace(re, `<div class="ext"><b>${h}</b></div>`))); const e = $(`.ext[data-x="${id}"]`); if (e) e.outerHTML = `<div class="ext"><b>${h}</b></div>` };
+    /* Phân tích từ số liệu THẬT (dùng khi chưa kết nối được AI) */
+    function myReport() {
+        const bp = S.bp[S.bp.length - 1], w = S.bmi[S.bmi.length - 1], h = +S.h || 0;
+        const lab = {}; S.lab.forEach(l => lab[l.k] = l);   // lấy lần đo mới nhất của từng loại
+        let rows = ''; const notes = [];
+        if (bp) {
+            const st = bpSt(+bp[1], +bp[2]);
+            rows += rw('heart', 'Huyết áp', +bp[1] + ' / ' + +bp[2], 'mmHg', st);
+            notes.push(st[1] == 'r' ? 'Huyết áp đang ở mức cao (≥ 140/90 mmHg), nên đo lại và trao đổi với bác sĩ.' : 'Huyết áp gần nhất dưới ngưỡng cao 140/90 mmHg.');
+        }
+        if (w && h) {
+            const b = +(w[1] / (h * h)).toFixed(1), st = bmiSt(b);
+            rows += rw('bmi', 'BMI', fmt(b), '', st);
+            notes.push(`BMI ${fmt(b)}: ${st[0].toLowerCase()} (bình thường 18,5 – 24,9).`);
+        }
+        Object.values(lab).forEach(l => {
+            const chol = l.k == 'Cholesterol', st = chol ? (+l.v >= 5.2 ? ['Hơi cao', 'y'] : ['Bình thường', 'g']) : ['Đã ghi', 'n'];
+            rows += rw(chol ? 'flask' : 'drop', esc(l.k), fmt(l.v), esc(l.u || ''), st);
+            if (chol && +l.v >= 10) notes.push(`Cholesterol ${fmt(l.v)} mmol/L cao bất thường: hãy kiểm tra lại số đã nhập; nếu đúng với phiếu xét nghiệm thì nên đi khám sớm.`);
+            else if (chol && +l.v >= 5.2) notes.push('Cholesterol cao hơn mức 5,2 mmol/L, nên theo dõi và điều chỉnh lối sống.');
+        });
+        if (!rows) return ['<p>Bạn chưa lưu chỉ số nào. Hãy nhập ở mục “Chỉ số sức khỏe” hoặc gửi cho mình, ví dụ “huyết áp 120/80”.</p>'];
+        return [`<h4>${ic('chk')} Phân tích chỉ số mới nhất của bạn</h4><table class="tb">${rows}</table>`,
+        `<div class="mint"><h4>${ic('spark')} Nhận định</h4><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`,
+            '<p class="nt">Chế độ cục bộ (chưa kết nối AI), chỉ mang tính tham khảo, không thay thế bác sĩ.</p>'];
+    }
+
     async function local(t, f, say) {
-        if (f || /phân tích/i.test(t)) return say(REP);
+        if (f) return say(['<p>Chưa kết nối được AI nên mình chưa đọc được tệp đính kèm. Bạn thử lại sau nhé.</p>']);
+        if (/phân tích|chỉ số/i.test(t) && !/\d/.test(t)) return say(myReport());
         const bp = t.match(/(\d{2,3})\s*\/\s*(\d{2,3})/), hr = t.match(/(\d{2,3})\s*(?:lần|nhịp|bpm)/i), w = t.match(/(\d{2,3}(?:[.,]\d)?)\s*kg/i); let h = null, a = t.match(/\b(\d)\s*m\s*(\d{2})\b/i); if (a) h = +(a[1] + '.' + a[2]); else if ((a = t.match(/(\d{3})\s*cm/i))) h = a[1] / 100;
         const out = [];
         if (bp) out.push('<p>Mình nhận thấy đây là dữ liệu huyết áp. Vui lòng kiểm tra lại trước khi lưu:</p>', ext({ k: 'bp', s: +bp[1], dia: +bp[2], hr: hr ? +hr[1] : 0 }));
@@ -151,7 +179,18 @@
     async function ask(t, fl) {
         if (fl && !(fl instanceof Blob)) fl = null; const c = conv(), q = t || 'Hãy đọc và phân tích tài liệu đính kèm.',
             his = c.m.slice(-9, -1).map(m => ({ role: m.r == 'u' ? 'user' : 'assistant', content: ((m.x != null ? m.x : m.h.replace(/<[^>]*>/g, ' ')) || '.').slice(0, 1500) }));
-        if (AUTH) { const fd = new FormData(); fd.append('message', q); fd.append('context', ctx()); fd.append('history', JSON.stringify(his)); if (fl) fd.append('file', fl); const r = await fetch('/api/chat', { method: 'POST', body: fd }); if (!r.ok) throw new Error('ai'); return (await r.json()).text }
+        if (AUTH) {
+            let text = q, img = fl;
+            if (fl && fl.type == 'application/pdf') {
+                const s = (await pdfText(fl)).trim();
+                if (!s) throw new Error('PDF này là bản quét, không đọc được chữ. Hãy gửi ảnh chụp.');
+                text += '\n\n[Nội dung PDF "' + fl.name + '"]\n' + s.slice(0, 12000); img = null;
+            }
+            const fd = new FormData(); fd.append('message', text); fd.append('context', ctx()); fd.append('history', JSON.stringify(his)); if (img) fd.append('file', img);
+            const r = await fetch('/api/chat', { method: 'POST', body: fd });
+            if (!r.ok) throw new Error(await r.text() || 'Lỗi ' + r.status);
+            return (await r.json()).text
+        }
         const sm = await claude.use('sample'); if (!sm) throw new Error('ai'); let u = q, im = [];
         if (fl) { if (fl.type == 'application/pdf') u += '\n\n[Nội dung PDF "' + fl.name + '"]\n' + (await pdfText(fl)).slice(0, 20000); else if ((await sm.limits()).images) im = [fl] }
         const r = await sm([{ role: 'user', content: SYS + '\n\nDỮ LIỆU NGƯỜI DÙNG (JSON):\n' + ctx() }, { role: 'assistant', content: 'Đã nhận dữ liệu.' }].concat(his, [{ role: 'user', content: u }]), { images: im, cache: false }); return r.text
@@ -165,7 +204,7 @@
         if (m.length) parts.push('<p class="nt">Chỉ số AI đọc được chỉ lưu vào bảng theo dõi sau khi bạn xác nhận.</p>');
         parts.push(NT); return parts
     }
-    function reply(t, f, fl) { return say(ask(t, fl).then(parse).catch(() => { toast('Chưa kết nối được AI, dùng chế độ cục bộ'); return local(t, f, x => x) })) }
+    function reply(t, f, fl) { return say(ask(t, fl).then(parse).catch(e => { toast(e.message || 'Chưa kết nối được AI'); return local(t, f, x => x) })) }
     const F = {
         rec: { t: 'Hồ sơ bệnh án', file: 1, f: [['title', 'Tiêu đề', 'text'], ['date', 'Ngày khám', 'date'], ['hosp', 'Cơ sở y tế', 'text'], ['type', 'Loại hồ sơ', 'select', RT], ['note', 'Ghi chú', 'area']], ln: r => `<b>${esc(r.title)}</b> · ${esc(r.type || '')} · ${r.date || ''}<br><small class="nt">${esc(r.hosp || '')}${r.note ? ' · ' + esc(r.note) : ''}${r.fn ? ' · 📎 ' + esc(r.fn) + (r.txt ? ' (AI đã đọc nội dung)' : '') : ''}</small>` },
         tx: { t: 'Lịch sử điều trị', f: [['date', 'Ngày', 'date'], ['title', 'Chẩn đoán / đợt điều trị', 'text'], ['doc', 'Bác sĩ / cơ sở điều trị', 'text'], ['note', 'Thuốc, phác đồ, kết quả', 'area']], ln: r => `<b>${esc(r.title)}</b> · ${r.date || ''}<br><small class="nt">${esc(r.doc || '')}${r.note ? ' · ' + esc(r.note) : ''}</small>` },
@@ -258,7 +297,7 @@
     }
     function pfPreview() {
         const d = Object.fromEntries(new FormData($('.pff'))), dl = $('#pfdlg'),
-        R = [['Họ và tên', d.name], ['Ngày sinh', (d.dob || '').split('-').reverse().join('/')], ['Giới tính', d.sex], ['CCCD/CMND', d.cccd], ['Số điện thoại', d.phone], ['Email', d.email], ['Địa chỉ thường trú', d.addr], ['Chiều cao', d.cm && d.cm + ' cm'], ['Cân nặng', d.kg && d.kg + ' kg'], ['Nhóm máu', d.blood], ['Bệnh lý nền', d.chronic], ['Tiền sử bệnh, dị ứng', d.hist], ['Thuốc đang dùng', d.meds], ['Ghi chú khác', d.note]];
+            R = [['Họ và tên', d.name], ['Ngày sinh', (d.dob || '').split('-').reverse().join('/')], ['Giới tính', d.sex], ['CCCD/CMND', d.cccd], ['Số điện thoại', d.phone], ['Email', d.email], ['Địa chỉ thường trú', d.addr], ['Chiều cao', d.cm && d.cm + ' cm'], ['Cân nặng', d.kg && d.kg + ' kg'], ['Nhóm máu', d.blood], ['Bệnh lý nền', d.chronic], ['Tiền sử bệnh, dị ứng', d.hist], ['Thuốc đang dùng', d.meds], ['Ghi chú khác', d.note]];
         dl.innerHTML = `<h3>Xem trước hồ sơ</h3><table class="tb">${R.map(r => `<tr><td>${r[0]}</td><td>${esc(String(r[1] || '–'))}</td></tr>`).join('')}</table><button type="button" class="go">Đóng</button>`; dl.showModal()
     }
     const pfq = () => {

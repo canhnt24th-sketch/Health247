@@ -4163,3 +4163,7 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
 .app.c .side nav .grp a {
     padding-left: 12px;
 }
+/* Ẩn thanh tiêu đề cuộc trò chuyện (đổi tên, chia sẻ, tải xuống, xóa) */
+.chat > .ct {
+    display: none
+}

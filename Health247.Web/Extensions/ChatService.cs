@@ -1,70 +1,105 @@
-using System.Text;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Health247.Web.Extensions;
 
-// Gọi Anthropic API (đọc PDF/ảnh); khóa API chỉ nằm ở server
+// Chat chính (tách riêng với Anatomy AI), gọi Groq; khóa chỉ nằm ở server
 public class ChatService(IHttpClientFactory http, IConfiguration cfg)
 {
     const string Sys = """
         Bạn là Health247 AI, trợ lý sức khỏe cá nhân. Trả lời MỌI câu hỏi của người dùng bằng tiếng Việt, rõ ràng, dùng Markdown (tiêu đề ##, bảng, danh sách) khi phù hợp. Tuân theo kieuTraLoi trong dữ liệu (Ngắn gọn hoặc Chi tiết). Luôn đối chiếu với DỮ LIỆU NGƯỜI DÙNG (hồ sơ cá nhân, hồ sơ bệnh án, chỉ số, lịch sử điều trị, nhắc lịch, lời khuyên) khi liên quan. Không chẩn đoán chắc chắn, không kê đơn, không yêu cầu đổi hay ngừng thuốc; chỉ dùng khoảng tham chiếu có trong tài liệu hoặc nguồn rõ ràng; với dấu hiệu nghiêm trọng hãy khuyên đi khám. Nếu đọc được chỉ số mới từ tài liệu hoặc tin nhắn, thêm ở CUỐI câu trả lời đúng một dòng <data>JSON</data> dạng {"m":[{"k":"bp","s":145,"d":92,"hr":86},{"k":"wt","w":68,"h":1.7},{"k":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}],"a":[{"c":"Dinh dưỡng","t":"..."}]} (c là Dinh dưỡng, Vận động, Theo dõi chỉ số hoặc Tái khám). Không có thì bỏ dòng này.
+        Khi nói về chỉ số, CHỈ dùng số liệu trong DỮ LIỆU NGƯỜI DÙNG, lấy lần đo mới nhất (phần tử cuối mảng) và không tự bịa số.
         """;
 
     public async Task<(int Status, string Text)> AskAsync(string message, string? context, string? history, IFormFile? file)
     {
-        var apiKey = cfg["AI:ApiKey"];
-        if (string.IsNullOrWhiteSpace(apiKey)) return (503, "Chưa cấu hình AI:ApiKey.");
+        var key = cfg["Groq:ApiKey"];
+        if (string.IsNullOrWhiteSpace(key)) return (503, "Chưa cấu hình Groq:ApiKey.");
 
-        var content = new JsonArray();
-        if (file != null)
-        {
-            var isPdf = file.ContentType == "application/pdf";
-            if (file.Length > 10_000_000 || (!isPdf && !file.ContentType.StartsWith("image/")))
-                return (400, "Chỉ nhận PDF hoặc ảnh, tối đa 10 MB.");
-            using var ms = new MemoryStream();
-            await file.CopyToAsync(ms);
-            content.Add(new JsonObject
-            {
-                ["type"] = isPdf ? "document" : "image",
-                ["source"] = new JsonObject { ["type"] = "base64", ["media_type"] = file.ContentType, ["data"] = Convert.ToBase64String(ms.ToArray()) }
-            });
-        }
-        content.Add(new JsonObject { ["type"] = "text", ["text"] = message });
-
-        var msgs = new JsonArray();
+        var msgs = new JsonArray { Msg("system", Sys + "\n\nDỮ LIỆU NGƯỜI DÙNG (JSON):\n" + Slim(context)) };
         try
         {
-            foreach (var h in JsonNode.Parse(history ?? "[]")!.AsArray())
+            foreach (var h in JsonNode.Parse(history ?? "[]")!.AsArray().TakeLast(8))
             {
-                var role = h?["role"]?.GetValue<string>() == "assistant" ? "assistant" : "user";
                 var text = h?["content"]?.GetValue<string>();
-                if (!string.IsNullOrWhiteSpace(text)) msgs.Add(new JsonObject { ["role"] = role, ["content"] = text });
+                if (!string.IsNullOrWhiteSpace(text))
+                    msgs.Add(Msg(h!["role"]?.GetValue<string>() == "assistant" ? "assistant" : "user", text));
             }
         }
         catch { /* bỏ qua lịch sử lỗi */ }
-        while (msgs.Count > 0 && msgs[0]!["role"]!.GetValue<string>() == "assistant") msgs.RemoveAt(0);
-        msgs.Add(new JsonObject { ["role"] = "user", ["content"] = content });
 
-        var ctx = context is { Length: > 60000 } ? context[..60000] : context;
+        var image = file != null;
+        if (image)
+        {
+            if (file!.Length > 10_000_000 || !file.ContentType.StartsWith("image/"))
+                return (400, "Chỉ nhận ảnh tối đa 10 MB (PDF được đọc thành chữ trước khi gửi).");
+            using var ms = new MemoryStream();
+            await file.CopyToAsync(ms);
+            var url = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            msgs.Add(new JsonObject
+            {
+                ["role"] = "user",
+                ["content"] = new JsonArray
+                {
+                    new JsonObject { ["type"] = "text", ["text"] = message },
+                    new JsonObject { ["type"] = "image_url", ["image_url"] = new JsonObject { ["url"] = url } }
+                }
+            });
+        }
+        else msgs.Add(Msg("user", message));
+
         var body = new JsonObject
         {
-            ["model"] = cfg["AI:Model"] ?? "claude-sonnet-5-5",
-            ["max_tokens"] = 2500,
-            ["system"] = Sys + "\n\nDỮ LIỆU NGƯỜI DÙNG (JSON):\n" + ctx,
-            ["messages"] = msgs
+            ["model"] = image ? cfg["Groq:VisionModel"] ?? "qwen/qwen3.8-27b" : cfg["Groq:ChatModel"] ?? "openai/gpt-oss-120b",
+            ["messages"] = msgs,
+            ["max_completion_tokens"] = 2000
         };
-        var req = new HttpRequestMessage(HttpMethod.Post, "https://api.anthropic.com/v1/messages")
-        {
-            Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")
-        };
-        req.Headers.Add("x-api-key", apiKey);
-        req.Headers.Add("anthropic-version", "2023-06-01");
+        if (!image) { body["reasoning_effort"] = "low"; body["include_reasoning"] = false; }
 
-        var res = await http.CreateClient().SendAsync(req);
-        var json = await res.Content.ReadAsStringAsync();
-        if (!res.IsSuccessStatusCode) return (502, "AI trả lỗi: " + (int)res.StatusCode);
-        var text2 = string.Concat(JsonNode.Parse(json)!["content"]!.AsArray()
-            .Where(b => b?["type"]?.GetValue<string>() == "text").Select(b => b!["text"]!.GetValue<string>()));
-        return (200, text2);
+        using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/chat/completions");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        req.Content = JsonContent.Create(body);
+        try
+        {
+            using var res = await http.CreateClient().SendAsync(req);
+            var code = (int)res.StatusCode;
+            if (code is 429 or 413) return (429, "Đã chạm giới hạn của Groq, hãy thử lại sau ít phút.");
+            if (!res.IsSuccessStatusCode) return (502, "Groq trả lỗi: " + code);
+            var reply = JsonNode.Parse(await res.Content.ReadAsStringAsync())!["choices"]![0]!["message"]!["content"]?.GetValue<string>() ?? "";
+            reply = Regex.Replace(reply, "<think>.*?</think>", "", RegexOptions.Singleline).Trim();
+            return reply.Length > 0 ? (200, reply) : (502, "AI không trả lời, hãy hỏi lại.");
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            return (502, "Không kết nối được Groq.");
+        }
+    }
+
+    static JsonObject Msg(string role, string content) => new() { ["role"] = role, ["content"] = content };
+
+    // Rút gọn dữ liệu cho vừa hạn mức: chỉ số giữ trước, hồ sơ bệnh án (dài) đưa xuống cuối
+    static string Slim(string? context)
+    {
+        try
+        {
+            var o = JsonNode.Parse(context ?? "{}")!.AsObject();
+            if (o["chiSo"] is JsonObject cs)
+                foreach (var a in cs.Select(p => p.Value).OfType<JsonArray>())
+                    while (a.Count > 20) a.RemoveAt(0);
+            if (o["hoSoBenhAn"] is JsonArray recs)
+            {
+                foreach (var r in recs.OfType<JsonObject>())
+                    if (r["txt"]?.ToString() is { Length: > 1200 } t) r["txt"] = t[..1200];
+                o.Remove("hoSoBenhAn");
+                o["hoSoBenhAn"] = recs;
+            }
+            var s = o.ToJsonString(new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            return s.Length > 14000 ? s[..14000] : s;
+        }
+        catch { return "{}"; }
     }
 }

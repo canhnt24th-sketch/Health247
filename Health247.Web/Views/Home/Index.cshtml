@@ -70,7 +70,7 @@
                 padding-left: 12px;
             }
     </style>
-
+    <link rel="stylesheet" href="~/css/split.css?v=@DateTime.Now.Ticks" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -173,5 +173,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="~/js/explore.js?v=@DateTime.Now.Ticks"></script>
     <script src="~/js/chat-avt.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/split.js?v=@DateTime.Now.Ticks"></script>
 </body>
 </html>
