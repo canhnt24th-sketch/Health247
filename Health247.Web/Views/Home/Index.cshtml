@@ -20,7 +20,7 @@
           sizes="48x48"
           href="/images/favicon.png?v=2">
     <meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
-    <link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/site.css?v=1@DateTime.Now.Ticks" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -46,7 +46,7 @@
                 <a class="on" data-v="chat"><i data-i="chat"></i><span class="tx">Trò chuyện AI</span></a>
                 <a data-v="rec"><i data-i="file"></i><span class="tx">Hồ sơ bệnh án</span></a>
                 <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
-                <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử điều trị</span></a>
+                <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử khám</span></a>
                 <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
             </nav>
             <div class="hh tx"><span>Lịch sử trò chuyện</span><span><button id="sbtn" title="Tìm kiếm"><i data-i="search"></i></button><button id="nbtn" title="Cuộc trò chuyện mới"><i data-i="plus"></i></button></span></div>

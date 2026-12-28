@@ -3718,3 +3718,399 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
     background: #e8f1ff;
     color: #1769d2;
 }
+
+/* ===== LỊCH SỬ KHÁM ===== */
+.vs {
+    --vb: #0b4f94;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+.vs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px
+}
+
+.vs-tabs, .vs-filter, .vs-act {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+    .vs-tabs button, .vs-btn {
+        border: 1px solid var(--b);
+        background: var(--c);
+        border-radius: 9px;
+        padding: 8px 14px
+    }
+
+        .vs-tabs button.on {
+            background: var(--vb);
+            color: #fff
+        }
+
+        .vs-btn.red {
+            color: #d32f2f
+        }
+
+.vs-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr) minmax(240px, 1.2fr);
+    gap: 12px;
+    align-items: start
+}
+
+.vs-box, .vs-card {
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0
+}
+
+.vs-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.vs-filter select {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--b);
+    border-radius: 8px;
+    padding: 7px;
+    background: var(--c)
+}
+
+.vs-item {
+    display: grid;
+    gap: 3px;
+    text-align: left;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--b)
+}
+
+    .vs-item.on {
+        border-color: var(--vb);
+        background: var(--u)
+    }
+
+    .vs-item em {
+        justify-self: start;
+        font-style: normal;
+        font-size: 12px;
+        color: var(--vb);
+        background: var(--u);
+        padding: 2px 8px;
+        border-radius: 6px
+    }
+
+.vs-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px
+}
+
+.vs-card h4 {
+    margin-bottom: 8px
+}
+
+.vs-card.blue {
+    background: var(--u)
+}
+
+.vs-card.mint {
+    background: var(--gl)
+}
+
+.vs-card ul {
+    padding-left: 18px
+}
+
+.vs-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px
+}
+
+.vs-card dt {
+    color: var(--m)
+}
+
+.vs-map {
+    width: 100%;
+    height: 300px;
+    border: 0;
+    border-radius: 10px
+}
+
+.vs-act a {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 9px;
+    background: var(--vb);
+    color: #fff;
+    text-decoration: none
+}
+
+.vs-dlg {
+    margin: auto;
+    width: min(640px, 94vw);
+    max-height: 90%;
+    padding: 18px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--c);
+    color: var(--t)
+}
+
+    .vs-dlg::backdrop {
+        background: #0008
+    }
+
+.vs-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0
+}
+
+    .vs-form label {
+        display: grid;
+        gap: 4px
+    }
+
+    .vs-form .full {
+        grid-column: 1 / -1
+    }
+
+    .vs-form input, .vs-form select, .vs-form textarea {
+        width: 100%;
+        border: 1px solid var(--b);
+        border-radius: 8px;
+        padding: 8px;
+        background: var(--c);
+        color: var(--t);
+        font: inherit
+    }
+
+@media (max-width: 900px) {
+    .vs-grid, .vs-two {
+        grid-template-columns: 1fr
+    }
+}
+/* ===== NHẮC LỊCH ===== */
+.nl {
+    --nb: #0780c8;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+.nl-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+    .nl-tabs button, .nl-reset {
+        padding: 10px 16px;
+        border: 1px solid var(--b);
+        border-radius: 9px;
+        background: var(--c)
+    }
+
+        .nl-tabs button.new, .nl-tabs button.on {
+            background: var(--nb);
+            border-color: var(--nb);
+            color: #fff
+        }
+
+.nl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 14px;
+    align-items: start
+}
+
+.nl-box {
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0
+}
+
+.nl-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+}
+
+    .nl-form .full {
+        grid-column: 1 / -1
+    }
+
+    .nl-form label {
+        display: grid;
+        gap: 5px;
+        font-weight: 600
+    }
+
+    .nl-form input:not([type=checkbox]), .nl-form select {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid var(--b);
+        border-radius: 8px;
+        background: var(--c);
+        color: var(--t);
+        font-weight: 400
+    }
+
+    .nl-form .nl-sw {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 400
+    }
+
+.nl-sw input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--nb)
+}
+
+.nl-sw.off {
+    color: var(--m)
+}
+
+.nl-form .go {
+    width: 100%;
+    margin: 0
+}
+
+#nll {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px
+}
+
+.nl-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--b);
+    border-radius: 10px
+}
+
+    .nl-item.done {
+        opacity: .55
+    }
+
+.nl-ic {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 9px;
+    background: var(--u);
+    color: var(--nb)
+}
+
+.nl-info {
+    display: grid;
+    flex: 1;
+    min-width: 0
+}
+
+    .nl-info small {
+        color: var(--m)
+    }
+
+    .nl-info .hi {
+        color: #d32f2f
+    }
+
+.nl-left {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: var(--u);
+    color: var(--nb);
+    font-size: 12px;
+    white-space: nowrap
+}
+
+.nl-item button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid var(--b);
+    border-radius: 8px
+}
+
+.nl-more {
+    color: var(--nb);
+    padding: 6px
+}
+
+@media (max-width: 600px) {
+    .nl-grid, .nl-form {
+        grid-template-columns: 1fr
+    }
+
+    .nl-item {
+        flex-wrap: wrap
+    }
+}
+/* Màu nền nhạt cho từng thẻ lần khám */
+.vs-item:nth-of-type(4n+1) {
+    --tc: #2f80ed
+}
+
+.vs-item:nth-of-type(4n+2) {
+    --tc: #16a05a
+}
+
+.vs-item:nth-of-type(4n+3) {
+    --tc: #e8871e
+}
+
+.vs-item:nth-of-type(4n) {
+    --tc: #8b5cf6
+}
+
+.vs-item[data-vid] {
+    background: color-mix(in srgb, var(--tc) 10%, var(--c));
+    border-color: color-mix(in srgb, var(--tc) 30%, var(--c))
+}
+
+    .vs-item[data-vid].on {
+        background: color-mix(in srgb, var(--tc) 18%, var(--c));
+        border: 2px solid var(--tc)
+    }
+
+    .vs-item[data-vid] em {
+        background: var(--c);
+        color: var(--tc)
+    }
+
+/* ===== BẢNG NHẬP ĐƠN THUỐC ===== */
+.vs-dlg { width: min(760px, 96vw) }
+.vs-rx { display: grid; gap: 8px; min-width: 0; overflow-x: auto }
+.vs-rx table { width: 100%; min-width: 480px; border-collapse: collapse }
+.vs-rx th, .vs-rx td { border: 1px solid var(--b); padding: 4px; text-align: left }
+.vs-rx th { background: var(--u); padding: 7px }
+.vs-rx td input { border: 0; padding: 6px }
+.vs-rx td:last-child { width: 1%; text-align: center }
+.vs-rx td .vs-btn { padding: 4px 9px }
+.vs-rx > .vs-btn { justify-self: start }

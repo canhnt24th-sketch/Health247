@@ -453,8 +453,198 @@ ${cd('pen', 'Ghi chú <small>(tùy chọn)</small>', 0, '<textarea class="mfta" 
         save(); tab(); toast('Đã lưu chỉ số'); go(CV)
     }, true);
 
-    let CV = 'chat';
-    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
+    /* ===== LỊCH SỬ KHÁM ===== */
+    // Dữ liệu gốc vẫn ở S.tx {id,date,title,doc,note}; thông tin thêm lưu ở S.me.visit[id]
+    const VK = ['Khám định kỳ', 'Khám chuyên khoa', 'Cấp cứu', 'Điều trị'];
+    let VF = '', VH = '', VO = 1, VID = 0;
+    const vx = id => ((S.me || {}).visit || {})[id] || {};
+    const vd = d => d ? d.split('-').reverse().join('/') : '';
+    const vplace = x => x.geo || [x.hosp, x.addr].filter(Boolean).join(', ');
+    function VS() {
+        const all = S.tx.map(r => Object.assign({}, vx(r.id), r));
+        const hs = [...new Set(all.map(v => v.hosp).filter(Boolean))];
+        const list = all.filter(v => (!VF || v.kind == VF) && (!VH || v.hosp == VH)).sort((a, b) => VO * String(b.date || '').localeCompare(a.date || ''));
+        const v = list.find(x => x.id == VID) || list[0]; VID = v ? v.id : 0;
+        return `<div class="vs"><div class="vs-head"><div><h2>Lịch sử khám</h2><p class="nt">Các lần khám, chẩn đoán, điều trị và đơn thuốc của bạn</p></div><button class="go" data-vadd>+ Thêm lần khám</button></div>
+<div class="vs-tabs">${['', ...VK].map(k => `<button class="${k == VF ? 'on' : ''}" data-vf="${k}">${k || 'Tất cả lần khám'}</button>`).join('')}</div>
+<div class="vs-grid"><div class="vs-box">
+<div class="vs-filter"><select id="vsh"><option value="">Tất cả cơ sở y tế</option>${hs.map(h => `<option ${h == VH ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select><select id="vso"><option value="1">Mới nhất</option><option value="-1" ${VO < 0 ? 'selected' : ''}>Cũ nhất</option></select></div>
+${list.map(x => `<button class="vs-item ${x.id == VID ? 'on' : ''}" data-vid="${x.id}"><b>${esc(x.title)}</b><span>${esc(x.hosp || 'Chưa ghi cơ sở')}</span><small>${vd(x.date)}</small>${x.kind ? `<em>${esc(x.kind)}</em>` : ''}</button>`).join('') || '<p class="nt">Chưa có lần khám nào.</p>'}
+</div>${v ? vDetail(v) + vMap(v) : '<div class="vs-box"><p class="nt">Bấm “Thêm lần khám” để bắt đầu.</p></div>'}</div>
+<dialog id="vsdlg" class="vs-dlg"></dialog></div>`;
+    }
+    function vDetail(v) {
+        const card = (t, b, c) => `<section class="vs-card ${c || ''}"><h4>${t}</h4>${b}</section>`;
+        const rows = a => `<dl>${a.map(r => `<dt>${r[0]}</dt><dd>${r[1] ? esc(String(r[1])) : '–'}</dd>`).join('')}</dl>`;
+        const ul = t => t ? `<ul>${t.split('\n').filter(s => s.trim()).map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '<p class="nt">Chưa ghi.</p>';
+        const rx = String(v.rx || '').split('\n').filter(s => s.trim()).map(s => s.split('|'));
+        const docs = S.rec.filter(r => v.date && r.date == v.date);
+        const bp = /^(\d+)\s*\/\s*(\d+)$/.exec(v.bp || ''), bs = bp ? bpSt(+bp[1], +bp[2]) : null;
+        return `<div class="vs-box vs-main">
+<div class="vs-head"><div><h3>${esc(v.title)}</h3><p>${esc(v.hosp || '')}</p><small class="nt">Ngày khám: ${vd(v.date)} ${esc(v.time || '')}</small></div><span><button class="vs-btn" data-vedit="${v.id}">Sửa</button> <button class="vs-btn red" data-vdel="${v.id}">Xóa</button></span></div>
+<div class="vs-two">
+${card('Thông tin khám', rows([['Bác sĩ khám', v.doc], ['Chuyên khoa', v.spec], ['Hình thức', v.kind]]))}
+${card('Chỉ số tại thời điểm khám', rows([['Huyết áp', v.bp && v.bp + ' mmHg' + (bs ? ' (' + bs[0] + ')' : '')], ['Nhịp tim', v.hr && v.hr + ' lần/phút'], ['Cân nặng', v.kg && v.kg + ' kg']]))}
+${card('Chẩn đoán của bác sĩ', ul(v.diag), 'blue')}
+${card('Hướng điều trị', ul(v.note), 'mint')}
+</div>
+${card('Đơn thuốc', rx.length ? `<table class="tb"><tr><th>Tên thuốc</th><th>Liều dùng</th><th>Cách dùng</th><th>Thời gian</th></tr>${rx.map(r => `<tr>${[0, 1, 2, 3].map(i => `<td>${esc((r[i] || '').trim())}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="nt">Chưa ghi đơn thuốc.</p>')}
+${card('Tài liệu cùng ngày (từ Hồ sơ bệnh án)', docs.map(d => `<p><b>${esc(d.title)}</b> <small class="nt">${esc(d.fn || '')}</small></p>`).join('') || '<p class="nt">Không có tài liệu.</p>')}
+</div>`;
+    }
+    function vMap(v) {
+        const q = encodeURIComponent(vplace(v)), tel = String(v.phone || '').replace(/[^\d+]/g, '');
+        return `<div class="vs-box"><h4>Vị trí cơ sở y tế</h4>${q ? `<iframe class="vs-map" title="Bản đồ" loading="lazy" src="https://www.google.com/maps?q=${q}&z=16&hl=vi&output=embed"></iframe>` : '<p class="nt">Bấm “Sửa” để thêm tên và địa chỉ cơ sở y tế.</p>'}
+<p><b>${esc(v.hosp || '')}</b></p><p>${esc(v.addr || '')}</p><p>${esc(v.phone || '')}</p><p class="nt">${esc(v.hours || '')}</p>
+${q ? `<div class="vs-act"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${q}">Chỉ đường</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Xem trên Google Maps</a>${tel ? `<a href="tel:${tel}">Gọi điện</a>` : ''}</div>` : ''}</div>`;
+    }
+
+    /* ===== BẢNG NHẬP ĐƠN THUỐC (vẫn lưu dạng "Tên | Liều | Cách dùng | Thời gian", mỗi dòng 1 thuốc) ===== */
+    const RXH = ['Tên thuốc', 'Liều dùng', 'Cách dùng', 'Thời gian'], RXP = ['Tên + hàm lượng', '1 viên', 'Sau ăn sáng', '7 ngày'];
+    const rxRow = c => `<tr>${RXH.map((h, i) => `<td><input aria-label="${h}" placeholder="${RXP[i]}" value="${esc((c[i] || '').trim())}"></td>`).join('')}<td><button type="button" class="vs-btn red" data-rxdel title="Xóa dòng">✕</button></td></tr>`;
+    function vRx(text) {
+        const rows = String(text || '').split('\n').filter(s => s.trim()).map(s => s.split('|'));
+        return `<div class="full vs-rx"><b>Đơn thuốc</b><table><thead><tr>${RXH.map(h => `<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${(rows.length ? rows : [[]]).map(rxRow).join('')}</tbody></table><button type="button" class="vs-btn" data-rxadd>+ Thêm thuốc</button><textarea name="rx" hidden>${esc(text || '')}</textarea></div>`;
+    }
+    const rxSync = box => box.querySelector('[name=rx]').value = [...box.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('input')].map(i => i.value.replace(/\|/g, '/').trim())).filter(c => c.some(Boolean)).map(c => c.join(' | ')).join('\n');
+    $('#pg').addEventListener('input', e => { const box = e.target.closest('.vs-rx'); if (box) rxSync(box) });
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('[data-rxadd],[data-rxdel]'); if (!b) return;
+        const box = b.closest('.vs-rx'), body = box.querySelector('tbody');
+        if (b.dataset.rxadd != null) { body.insertAdjacentHTML('beforeend', rxRow([])); body.lastElementChild.querySelector('input').focus() }
+        else { b.closest('tr').remove(); if (!body.children.length) body.innerHTML = rxRow([]) }
+        rxSync(box);
+    });
+
+    function vForm(id) {
+        const r = S.tx.find(x => x.id == id), v = r ? Object.assign({}, vx(id), r) : { date: today() };
+        const i = (n, l, t, x) => `<label>${l}<input name="${n}" type="${t || 'text'}" value="${esc(String(v[n] || ''))}" ${x || ''}></label>`;
+        const a = (n, l, p) => `<label class="full">${l}<textarea name="${n}" rows="3" placeholder="${p || ''}">${esc(v[n] || '')}</textarea></label>`;
+        const d = $('#vsdlg');
+        d.innerHTML = `<form data-k="vs"><h3>${r ? 'Sửa lần khám' : 'Thêm lần khám'}</h3><input type="hidden" name="id" value="${r ? r.id : ''}"><div class="vs-form">
+${i('title', 'Tên lần khám', 'text', 'required')}<label>Hình thức<select name="kind">${VK.map(k => `<option ${k == v.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+${i('date', 'Ngày khám', 'date', 'required')}${i('time', 'Giờ', 'time')}${i('doc', 'Bác sĩ khám')}${i('spec', 'Chuyên khoa')}
+${i('hosp', 'Tên cơ sở y tế', 'text', 'required')}${i('addr', 'Địa chỉ')}${i('geo', 'Tọa độ (không bắt buộc)', 'text', 'placeholder="vĩ độ, kinh độ"')}${i('phone', 'Số điện thoại', 'tel')}${i('hours', 'Giờ làm việc')}
+${i('bp', 'Huyết áp', 'text', 'placeholder="120/80"')}${i('hr', 'Nhịp tim', 'number')}${i('kg', 'Cân nặng (kg)', 'number', 'step="0.1"')}
+${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng điều trị', 'Mỗi dòng một ý')}${vRx(v.rx)}
+</div><button class="go">Lưu</button> <button type="button" class="vs-btn" data-vclose>Đóng</button></form>`;
+        d.showModal();
+    }
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || !e.target.closest('.vs')) return;
+        const s = b.dataset;
+        if (s.vclose != null) return $('#vsdlg').close();
+        if (s.vadd != null) return vForm();
+        if (s.vedit) return vForm(s.vedit);
+        if (s.vdel) { if (!confirm('Xóa lần khám này?')) return; S.tx = S.tx.filter(r => r.id != s.vdel); if (S.me.visit) delete S.me.visit[s.vdel]; save(); return go('tx') }
+        if (s.vf != null) { VF = s.vf; return go('tx') }
+        if (s.vid) { VID = s.vid; go('tx') }
+    });
+    $('#pg').addEventListener('change', e => { const t = e.target; if (t.id == 'vsh') { VH = t.value; go('tx') } if (t.id == 'vso') { VO = +t.value; go('tx') } });
+
+    /* ===== LƯU CÁC FORM (khôi phục phần đã mất + lần khám) ===== */
+    $('#pg').onsubmit = async e => {
+        e.preventDefault(); const f = e.target, k = f.dataset.k, d = Object.fromEntries(new FormData(f));
+        if (k == 'vs') {
+            const { id, title, date, doc, note, ...more } = d, nidv = id ? +id : Date.now();
+            const base = { id: nidv, title, date, doc, note }, at = S.tx.findIndex(r => r.id == nidv);
+            if (at < 0) S.tx.push(base); else S.tx[at] = base;
+            S.me = S.me || {}; S.me.visit = Object.assign({}, S.me.visit, { [nidv]: more });
+            VID = nidv; VF = ''; VH = '';
+        }
+        else if (k == 'met') { const v = +d.v; if (d.k == 'bp') S.bp.push([short(), v, +d.v2 || 0, +d.hr || '–']); else if (d.k == 'wt') S.bmi.push([short(), v]); else if (d.k == 'ht') S.h = v > 3 ? v / 100 : v; else S.lab.push({ d: short(), k: d.k, v: v, u: 'mmol/L' }); tab() }
+        else if (k == 'me') S.me = Object.assign(S.me || {}, d);
+        else if (k == 'pf') { const cm = +d.cm, kg = +d.kg; delete d.cm; delete d.kg; S.me = Object.assign(S.me || {}, d); if (cm > 0) S.h = +(cm / 100).toFixed(3); const last = S.bmi.length ? +S.bmi[S.bmi.length - 1][1] : 0; if (kg > 0 && kg != last) S.bmi.push([short(), kg]); tab() }
+        else if (F[k]) { const fl = d.file; delete d.file; const r = Object.assign({ id: Date.now() }, d); if (fl && fl.size) { if (fl.size > 10485760 || !(fl.type == 'application/pdf' || fl.type.startsWith('image/'))) return toast('Chỉ nhận PDF hoặc ảnh, tối đa 10 MB'); r.fn = fl.name; if (fl.type == 'application/pdf') { try { r.txt = (await pdfText(fl)).slice(0, 6000) } catch (x) { } } } S[k].push(r) }
+        else return;
+        save(); toast('Đã lưu'); go(CV);
+    };
+
+    /* ===== NHẮC LỊCH ===== */
+    // Dữ liệu gốc vẫn ở S.rm {id,date,time,title,done}; thông tin thêm lưu ở S.me.remind[id]
+    const NK = ['Uống thuốc', 'Tái khám', 'Đo chỉ số', 'Xét nghiệm', 'Khác'], NR = { once: 'Một lần', day: 'Hàng ngày', week: 'Hàng tuần', month: 'Hàng tháng' };
+    const NI = { 'Uống thuốc': 'flask', 'Tái khám': 'cal', 'Đo chỉ số': 'heart', 'Xét nghiệm': 'drop', 'Khác': 'bell' };
+    let NT_ = 'all', NE = 0, NA = 0;   // tab lọc, id đang sửa, xem tất cả
+    const nx = id => Object.assign({ kind: 'Khác', level: 'Trung bình', rep: 'once', end: '', web: '' }, ((S.me || {}).remind || {})[id]);
+    const niso = d => d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate());
+    // Lần nhắc kế tiếp tính từ mốc "from"; null nếu đã hết
+    function nnext(r, from) {
+        if (!r.date) return null;
+        const [y, m, d] = r.date.split('-').map(Number), [h, mi] = (r.time || '08:00').split(':').map(Number), x = nx(r.id);
+        for (let i = 0; i < 4000; i++) {
+            let t;
+            if (x.rep == 'month') t = new Date(y, m - 1 + i, Math.min(d, new Date(y, m + i, 0).getDate()), h, mi);
+            else t = new Date(y, m - 1, d + i * (x.rep == 'week' ? 7 : 1), h, mi);
+            if (x.end && niso(t) > x.end) return null;
+            if (t >= from || x.rep == 'once') return t;
+        }
+        return null;
+    }
+    function nleft(t) {
+        if (!t) return 'Đã kết thúc';
+        const p = Math.ceil((t - Date.now()) / 6e4);
+        if (p < 0) return 'Đã quá giờ';
+        if (p < 1440) return `Còn ${p >= 60 ? Math.floor(p / 60) + ' giờ ' : ''}${p % 60} phút`;
+        const n = Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+        return n == 1 ? 'Ngày mai' : `Còn ${n} ngày`;
+    }
+    function nList() {
+        const now_ = new Date(), f = r => NT_ == 'all' || (NT_ == 'other' ? !['Uống thuốc', 'Tái khám'].includes(nx(r.id).kind) : nx(r.id).kind == NT_);
+        const l = S.rm.filter(f).map(r => ({ r, t: nnext(r, now_) })).sort((a, b) => (!!a.r.done - !!b.r.done) || ((a.t || 8e15) - (b.t || 8e15)));
+        return (l.slice(0, NA ? l.length : 5).map(({ r, t }) => { const x = nx(r.id); return `<div class="nl-item ${r.done ? 'done' : ''}"><span class="nl-ic">${ic(NI[x.kind] || 'bell')}</span><div class="nl-info"><b>${esc(r.title)}</b><small>${NR[x.rep]}${x.rep == 'once' ? ' · ' + vd(r.date) : ''} · ${esc(r.time || '08:00')}${x.level == 'Cao' ? ' · <span class="hi">Quan trọng</span>' : ''}</small></div><span class="nl-left">${r.done ? 'Đã xong' : nleft(t)}</span><button data-ndone="${r.id}" title="Đánh dấu xong / mở lại">✓</button><button data-nedit="${r.id}" title="Sửa">${ic('pen')}</button><button data-ndel="${r.id}" title="Xóa">${ic('del')}</button></div>` }).join('') || '<p class="nt">Chưa có lịch nhắc nào.</p>') + (l.length > 5 ? `<button class="nl-more" data-nall>${NA ? 'Thu gọn' : 'Xem tất cả (' + l.length + ')'}</button>` : '');
+    }
+    function NL() {
+        const r = S.rm.find(a => a.id == NE), v = r ? Object.assign(nx(r.id), r) : Object.assign(nx(0), { kind: NT_ == 'Tái khám' ? 'Tái khám' : 'Uống thuốc', date: niso(new Date()), time: '08:00', web: 'on' });
+        const sel = (n, o) => `<select name="${n}">${o.map(([k, t]) => `<option value="${k}" ${v[n] == k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+        const tabs = [['all', 'Danh sách nhắc lịch'], ['Uống thuốc', 'Nhắc uống thuốc'], ['Tái khám', 'Nhắc tái khám'], ['other', 'Nhắc khác']];
+        return `<div class="nl"><div><h2>Nhắc lịch</h2><p class="nt">Quản lý và thiết lập các lịch nhắc quan trọng về sức khỏe</p></div>
+<div class="nl-tabs"><button class="new" data-nnew>+ Tạo nhắc mới</button>${tabs.map(([k, t]) => `<button class="${NT_ == k ? 'on' : ''}" data-ntab="${k}">${t}</button>`).join('')}</div>
+<div class="nl-grid"><form class="nl-box nl-form" data-k="nl"><h3 class="full">${r ? 'Sửa nhắc lịch' : 'Tạo nhắc lịch'}</h3>
+<label class="full">Tiêu đề nhắc lịch *<input name="title" required maxlength="100" value="${esc(v.title || '')}" placeholder="Ví dụ: Uống thuốc, Tái khám, Đo huyết áp..."></label>
+<label>Loại nhắc lịch *${sel('kind', NK.map(k => [k, k]))}</label><label>Mức độ quan trọng${sel('level', ['Thấp', 'Trung bình', 'Cao'].map(k => [k, k]))}</label>
+<label>Ngày bắt đầu *<input type="date" name="date" required value="${esc(v.date || '')}"></label><label>Giờ nhắc *<input type="time" name="time" required value="${esc(v.time || '')}"></label>
+<label>Tần suất lặp lại${sel('rep', Object.entries(NR))}</label><label>Ngày kết thúc (để trống: không giới hạn)<input type="date" name="end" value="${esc(v.end || '')}"></label>
+<label class="full nl-sw">Gửi thông báo trên trình duyệt<input type="checkbox" name="web" ${v.web ? 'checked' : ''}></label>
+<label class="full nl-sw off">Gửi thông báo qua email (chưa hỗ trợ)<input type="checkbox" disabled></label>
+<button type="button" class="nl-reset" data-nnew>Đặt lại</button><button class="go">Lưu nhắc lịch</button></form>
+<div class="nl-box"><h3>Lịch nhắc sắp tới</h3><div id="nll">${nList()}</div></div></div></div>`;
+    }
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || !b.closest('.nl')) return;
+        const s = b.dataset;
+        if (s.nnew != null) { NE = 0; return go('rm') }
+        if (s.ntab) { NT_ = s.ntab; NA = 0; return go('rm') }
+        if (s.nall != null) { NA = !NA; $('#nll').innerHTML = nList(); return }
+        if (s.nedit) { NE = s.nedit; return go('rm') }
+        if (s.ndone) { const r = S.rm.find(a => a.id == s.ndone); r.done = !r.done; save(); $('#nll').innerHTML = nList() }
+        if (s.ndel && confirm('Xóa nhắc lịch này?')) { S.rm = S.rm.filter(a => a.id != s.ndel); if (S.me.remind) delete S.me.remind[s.ndel]; if (NE == s.ndel) NE = 0; save(); go('rm') }
+    });
+    $('#pg').addEventListener('submit', e => {
+        if (e.target.dataset.k != 'nl') return; e.preventDefault();
+        const { title, date, time, ...more } = Object.fromEntries(new FormData(e.target));
+        if (more.end && more.end < date) return toast('Ngày kết thúc phải sau ngày bắt đầu');
+        if (more.web && window.Notification && Notification.permission == 'default') Notification.requestPermission();
+        const old = S.rm.find(a => a.id == NE), id = old ? old.id : Date.now();
+        if (old) Object.assign(old, { title, date, time }); else S.rm.push({ id, title, date, time, done: false });
+        S.me = S.me || {}; S.me.remind = Object.assign({}, S.me.remind, { [id]: more });
+        NE = 0; NT_ = 'all'; save(); toast('Đã lưu nhắc lịch'); go('rm');
+    });
+    // Kiểm tra giờ nhắc mỗi 20 giây (chỉ chạy khi đang mở trang web)
+    const nfired = new Set();
+    setInterval(() => {
+        const n = Date.now();
+        S.rm.forEach(r => {
+            if (r.done || !nx(r.id).web) return;
+            const t = nnext(r, new Date(n - 6e4)), k = r.id + '@' + +t;
+            if (!t || t > n || n - t > 6e4 || nfired.has(k)) return;
+            nfired.add(k); toast('⏰ ' + r.title);
+            if (window.Notification && Notification.permission == 'granted') new Notification('Health247 nhắc bạn', { body: r.title + ' · ' + (r.time || '') });
+        });
+        if ($('#nll')) $('#nll').innerHTML = nList();
+    }, 20000);
+
+    let CV = 'chat'; //let cv chat 
+    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
     document.querySelectorAll('.side nav a,.bot a').forEach(a => { if (a.dataset.v) a.onclick = () => go(a.dataset.v) });
     if (AUTH) {
         const d = document.body.dataset;
