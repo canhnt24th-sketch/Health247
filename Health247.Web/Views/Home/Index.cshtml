@@ -20,8 +20,9 @@
           sizes="48x48"
           href="/images/favicon.png?v=2">
     <meta name="claude:search" content="Health247 là bản demo web quản lý sức khỏe cá nhân với AI. Người dùng trò chuyện, gửi kết quả xét nghiệm hoặc chỉ số huyết áp, BMI; bảng bên phải tự cập nhật biểu đồ và lời khuyên. Giao diện ba cột xanh lá, kiểu trợ lý y tế.">
-    <link rel="stylesheet" href="~/css/site.css?v=1@DateTime.Now.Ticks" />
-    <link rel="stylesheet" href="~/css/explore.css?v=1" />
+    <link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/explore.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/chat-avt.css?v=@DateTime.Now.Ticks" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
@@ -93,6 +94,7 @@
                 </div>
                 <div class="zoom"><button id="zin" title="Phóng to">+</button><button id="zout" title="Thu nhỏ">−</button><button id="zreset" title="Đặt lại">⟳</button></div>
                 <button id="pick" class="pick" hidden></button>
+                <small class="src" style="position:absolute;right:10px;bottom:6px;font-size:11px;opacity:.6">Mô hình: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS, CC BY-SA 2.1 JP</small>
             </div>
             <div class="ana">
                 <b>🤖 Anatomy AI</b>
@@ -118,6 +120,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="~/js/app.js?v=@DateTime.Now.Ticks"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="~/js/explore.js?v=2"></script>
+    <script src="~/js/explore.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/chat-avt.js?v=@DateTime.Now.Ticks"></script>
 </body>
 </html>
