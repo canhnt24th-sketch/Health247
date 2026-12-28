@@ -139,4 +139,24 @@ public class AdminStats(AppDbContext db, UserManager<User> users)
             .ToListAsync())
         .Select(x => new[] { x.Key, x.n.ToString() })
         .ToList();
+    public async Task<int[]> DataMixAsync() =>
+[
+    await db.Recommendations.CountAsync(),
+        await db.Metrics.CountAsync(),
+        await db.Treatments.CountAsync(),
+        await db.Documents.CountAsync() + await db.Reminders.CountAsync()
+];
+
+    public async Task<(string[] Days, int[] Counts)> Ai7Async()
+    {
+        var from = DateTime.UtcNow.Date.AddDays(-6);
+        var ai = await db.Logs
+            .Where(l => l.Action == "ai.chat" && l.At >= from)
+            .GroupBy(l => l.At.Date)
+            .Select(g => new { d = g.Key, n = g.Count() })
+            .ToListAsync();
+        var days = Enumerable.Range(0, 7).Select(i => from.AddDays(i)).ToArray();
+        return (days.Select(d => d.ToString("dd/MM")).ToArray(),
+                days.Select(d => ai.FirstOrDefault(x => x.d == d)?.n ?? 0).ToArray());
+    }
 }

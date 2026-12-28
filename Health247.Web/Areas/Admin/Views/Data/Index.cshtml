@@ -1,11 +1,110 @@
 @model List<string[]>
-@{ ViewData["T"] = "Dữ liệu và AI"; }
-<h2>Dữ liệu &amp; hoạt động AI</h2>
-<p class="nt">Chỉ hiển thị số lượng tổng hợp. Quản trị viên không xem nội dung bệnh án hay cuộc trò chuyện riêng tư của người dùng.</p>
-<table class="tbl"><tr><th>Tài khoản</th><th>Hồ sơ bệnh án</th><th>Chỉ số</th><th>Điều trị</th><th>Nhắc lịch</th><th>Lời khuyên</th><th>Chat</th><th>Lượt AI</th></tr>
-@foreach (var r in Model) { <tr>@foreach (var c in r) { <td>@c</td> }</tr> }
-</table>
-<h3 style="margin:16px 0 8px">Hồ sơ theo loại</h3>
-<table class="tbl"><tr><th>Loại</th><th>Số lượng</th></tr>
-@foreach (var r in (List<string[]>)ViewBag.TypeRows) { <tr><td>@r[0]</td><td>@r[1]</td></tr> }
-</table>
+@{
+    ViewData["T"] = "Dữ liệu và AI";
+    var mix = (int[])ViewBag.Mix;
+    var ai7 = ((string[] Days, int[] Counts))ViewBag.Ai7;
+}
+<div class="dt-head">
+    <h2><svg viewBox="0 0 24 24"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0zM4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" /></svg>Dữ liệu &amp; hoạt động AI</h2>
+    <p class="nt"><svg><use href="#i-info" /></svg>Chỉ hiển thị số lượng tổng hợp. Quản trị viên không xem nội dung bệnh án hay cuộc trò chuyện riêng tư của người dùng.</p>
+    <svg class="dt-deco" viewBox="0 0 220 90" aria-hidden="true"><path d="M0 50h40l12-35 14 55 10-20h58" /><path class="hex" d="M148 5h46l23 40-23 40h-46l-23-40z" /><path class="plus" d="M163 26h16v11h11v16h-11v11h-16V53h-11V37h11z" /></svg>
+</div>
+<div class="two dt-top">
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-data" /></svg>Phân bố dữ liệu theo loại</h3></div>
+        <div class="donut"><div class="aring"><canvas id="mix"></canvas><p><b>@mix.Sum()</b>Tổng dữ liệu</p></div><ul id="mixLg"></ul></div>
+    </section>
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-pulse" /></svg>Hoạt động AI (7 ngày gần nhất)</h3></div>
+        <div class="cv"><canvas id="ai7"></canvas></div>
+    </section>
+</div>
+<div class="dt-bottom">
+    <section class="abox dt-scroll">
+        <table class="tbl dt-tbl">
+            <tr><th><svg><use href="#i-users" /></svg>Tài khoản</th><th>Hồ sơ bệnh án</th><th>Chỉ số</th><th>Điều trị</th><th>Nhắc lịch</th><th>Lời khuyên</th><th>Chat</th><th>Lượt AI</th></tr>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    @for (var i = 0; i < r.Length; i++)
+                    {
+                        <td>@if (i == 0) {
+                            <svg viewBox="0 0 24 24"><path d="M12 11a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" /></svg>
+                        }
+                        @r[i]</td>
+                    }
+                </tr>
+            }
+        </table>
+    </section>
+    <section class="abox">
+        <div class="bh"><h3><svg><use href="#i-box" /></svg>Hồ sơ theo loại</h3></div>
+        <table class="tbl dt-tbl">
+            <tr><th>Loại</th><th>Số lượng</th></tr>
+            @foreach (var r in (List<string[]>)ViewBag.TypeRows)
+            {
+                <tr><td>@r[0]</td><td>@r[1]</td></tr>
+            }
+        </table>
+    </section>
+</div>
+<script>
+    (function () {
+        var mix = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(mix));
+        var names = ['Lời khuyên', 'Chỉ số', 'Điều trị', 'Khác'];
+        var colors = ['#7c2ae8', '#0a7cff', '#fbbc0b', '#22a52e'];
+        var total = mix.reduce(function (s, n) { return s + n; }, 0);
+        function pct(n) { return total ? (n * 100 / total).toFixed(1) + '%' : '0%'; }
+        Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+
+        // ghi % lên từng lát
+        var onSlice = {
+            id: 'onSlice',
+            afterDatasetsDraw: function (c) {
+                if (!total) return;
+                var x = c.ctx;
+                x.save();
+                x.fillStyle = '#fff'; x.font = '700 12px Inter, sans-serif';
+                x.textAlign = 'center'; x.textBaseline = 'middle';
+                c.getDatasetMeta(0).data.forEach(function (a, i) {
+                    if (mix[i] / total < 0.05) return;
+                    var p = a.tooltipPosition();
+                    x.fillText(pct(mix[i]), p.x, p.y);
+                });
+                x.restore();
+            }
+        };
+        new Chart(document.getElementById('mix'), {
+            type: 'doughnut',
+            data: { labels: names, datasets: [{ data: mix, backgroundColor: colors, borderWidth: 0 }] },
+            options: { maintainAspectRatio: false, cutout: '56%', plugins: { legend: { display: false } } },
+            plugins: [onSlice]
+        });
+        names.forEach(function (n, i) {
+            var li = document.createElement('li');
+            li.innerHTML = '<i style="background:' + colors[i] + '"></i><span>' + n + '</span><b>' + mix[i] + ' (' + pct(mix[i]) + ')</b>';
+            document.getElementById('mixLg').append(li);
+        });
+
+        new Chart(document.getElementById('ai7'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ai7.Days)),
+                datasets: [{
+                    label: 'Lượt AI', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ai7.Counts)),
+                    borderColor: '#0a7cff', borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#fff', fill: true,
+                    backgroundColor: function (c) {
+                        var g = c.chart.ctx.createLinearGradient(0, 0, 0, c.chart.height);
+                        g.addColorStop(0, '#0a7cff66'); g.addColorStop(1, '#0a7cff05');
+                        return g;
+                    }
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, suggestedMax: 20, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+            }
+        });
+    })();
+</script>

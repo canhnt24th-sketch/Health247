@@ -725,3 +725,105 @@ body.adm aside {
         flex-basis: 100%
     }
 }
+
+/* Trang Dữ liệu & hoạt động AI */
+.dt-head {
+    position: relative;
+}
+
+.adm .dt-head h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .adm .dt-head h2 svg {
+        width: 38px;
+        height: 38px;
+        color: var(--g);
+    }
+
+.adm .dt-head .nt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.adm .dt-deco {
+    position: absolute;
+    right: 0;
+    top: -14px;
+    width: 220px;
+    height: 90px;
+    color: #7fb2ff;
+    opacity: .7;
+    pointer-events: none;
+}
+
+.dt-deco .hex {
+    fill: #d6e6ff;
+    stroke: none;
+}
+
+.dt-deco .plus {
+    fill: #4f94f5;
+    stroke: none;
+}
+
+.dt-top .aring {
+    width: 210px;
+    height: 210px;
+}
+
+.dt-top .donut li i {
+    border-radius: 4px;
+}
+
+.dt-bottom {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 340px;
+    gap: 14px;
+    margin-top: 14px;
+    align-items: start;
+}
+
+.dt-scroll {
+    overflow-x: auto;
+}
+
+.adm .dt-tbl {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+    .adm .dt-tbl th {
+        background: #e3eefd;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .adm .dt-tbl tr:nth-child(odd) td {
+        background: #eef5ff;
+    }
+
+    .adm .dt-tbl th svg, .adm .dt-tbl td svg {
+        vertical-align: middle;
+        margin-right: 8px;
+        color: var(--g);
+    }
+
+@media (max-width: 1300px) {
+    .dt-bottom {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .adm .dt-deco {
+        display: none;
+    }
+}

@@ -93,3 +93,60 @@
         padding: 0;
         background: none
     }
+
+/* Gợi ý tìm hiểu: thu gọn + icon */
+#ex .sugbox summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    list-style: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    background: #12243a;
+    border: 1px solid #24405f;
+    border-radius: 999px;
+    padding: 6px 12px;
+}
+
+    #ex .sugbox summary::-webkit-details-marker {
+        display: none;
+    }
+
+    #ex .sugbox summary::after {
+        content: "▾";
+    }
+
+#ex .sugbox[open] summary::after {
+    content: "▴";
+}
+
+#ex .sugbox .sug {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 8px;
+}
+
+    #ex .sugbox .sug button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        text-align: left;
+    }
+
+#ex .sugbox svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: #ff7a8a;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#ex .sugbox summary svg {
+    stroke: #4aa8ff;
+}

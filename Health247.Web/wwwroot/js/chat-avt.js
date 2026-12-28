@@ -68,3 +68,25 @@
         .observe(log, { childList: true });
     paint();
 })();
+
+// Gợi ý có icon, thu gọn được (chỉ thêm, không đổi logic cũ)
+(() => {
+    const sug = document.querySelector('#ex .sug');
+    if (!sug || sug.closest('details')) return;
+    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    // theo đúng thứ tự 4 nút: tim, phổi, dạ dày, não
+    const ICONS = [
+        'M12 21l-7-7c-2-2-3-3.5-3-5.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500c0 2-1 3.500-3 5.500z',
+        'M12 3v8l-3 3M12 11l3 3M9 7c-3 1-6 7-6 11s6 3 6-1zM15 7c3 1 6 7 6 11s-6 3-6-1z',
+        'M10 2v6c0 2 2 2 3 1 3-2 7 0 7 4 0 5-4 8-9 8-3 0-4-1-5-3s-2-1-3 0',
+        'M12 5a3 3 0 0 0-6 0 3 3 0 0 0-3 4 3.5 3.5 0 0 0 0 6 3 3 0 0 0 3 4 3 3 0 0 0 6 0zM12 5a3 3 0 0 1 6 0 3 3 0 0 1 3 4 3.5 3.5 0 0 1 0 6 3 3 0 0 1-3 4 3 3 0 0 1-6 0z'
+    ];
+    sug.querySelectorAll('button').forEach((b, i) => ICONS[i] && b.insertAdjacentHTML('afterbegin', icon(ICONS[i])));
+
+    const box = document.createElement('details');
+    box.className = 'sugbox';
+    box.innerHTML = `<summary>${icon('M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z')}Gợi ý tìm hiểu</summary>`;
+    sug.before(box);
+    box.append(sug);
+    sug.addEventListener('click', e => { if (e.target.closest('button')) box.open = false; });
+})();
