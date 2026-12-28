@@ -1,25 +1,470 @@
 @model User
-@{ Layout = null; }
+@{
+    Layout = null;
+    string? dob = ViewBag.Dob, sex = ViewBag.Sex, phone = ViewBag.Phone, addr = ViewBag.Addr;
+    var admin = User.IsInRole("Admin");
+    var role = admin ? "Admin" : "Người dùng";
+    var name = string.IsNullOrWhiteSpace(Model.DisplayName) ? Model.Email : Model.DisplayName;
+}
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hồ sơ cá nhân – Health247</title><link rel="stylesheet" href="~/css/site.css" /></head>
-<body class="aub"><div class="au"><div class="pf">
-<a href="/">← Về trang chính</a>
-@if (TempData["Msg"] != null) { <p class="nt">@TempData["Msg"]</p> }
-<form method="post" action="/Account/UpdateProfile" enctype="multipart/form-data">@Html.AntiForgeryToken()
-<h2>Hồ sơ cá nhân</h2>
-@if (Model.AvatarPath != null) { <img id="pv" class="avb" src="@Model.AvatarPath" alt="Ảnh đại diện"> } else { <div id="pv" class="avb">🧑</div> }
-<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
-<p class="nt">@Model.Email · Ảnh JPG, PNG hoặc WebP, tối đa 2 MB.</p>
-<input name="name" value="@Model.DisplayName" placeholder="Tên hiển thị">
-<button class="go">Lưu thay đổi</button>
-@if (Model.AvatarPath != null) { <button class="go" style="background:#e5322d" formaction="/Account/RemoveAvatar">Xóa ảnh đại diện</button> }
-</form>
-<form method="post" action="/Account/ChangePassword">@Html.AntiForgeryToken()
-<h3>Đổi mật khẩu</h3>
-<input name="current" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password">
-<input name="password" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">
-<input name="confirm" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
-<button class="go">Đổi mật khẩu</button>
-</form></div></div>
-<script>document.querySelector('[name=avatar]').onchange=function(e){var f=e.target.files[0];if(!f)return;var i=document.createElement('img');i.id='pv';i.className='avb';i.src=URL.createObjectURL(f);document.getElementById('pv').replaceWith(i)};</script>
-</body></html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ cá nhân – Health247</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+            body.acct {
+                overflow: auto;
+                background: var(--bg)
+            }
+
+            .acct main {
+                max-width: 1040px;
+                margin: auto;
+                padding: 16px
+            }
+
+            .acct a {
+                color: var(--g);
+                text-decoration: none
+            }
+
+            .acct h1 {
+                font-size: 28px;
+                line-height: 1.2
+            }
+
+            .acct h3 {
+                font-size: 16px;
+                margin-bottom: 8px
+            }
+
+            .acct small, .acct .mu {
+                color: var(--m)
+            }
+
+            .acct .i {
+                width: 20px;
+                height: 20px;
+                flex: none;
+                fill: none;
+                stroke: var(--g);
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+            .acct .hd {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                margin: 8px 0 16px
+            }
+
+                .acct .hd > .i {
+                    width: 46px;
+                    height: 46px
+                }
+
+            .acct .grid {
+                display: grid;
+                grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+                gap: 16px;
+                align-items: start
+            }
+
+            .acct .col, .acct .col > form {
+                display: grid;
+                gap: 12px
+            }
+
+            .acct .cd {
+                background: var(--c);
+                border: 1px solid var(--b);
+                border-radius: 14px;
+                padding: 14px 16px
+            }
+
+            .acct .top {
+                display: flex;
+                gap: 18px;
+                align-items: center;
+                background: linear-gradient(135deg,color-mix(in srgb,var(--g) 8%,var(--c)),color-mix(in srgb,var(--g) 28%,var(--c)))
+            }
+
+            .acct .avw {
+                position: relative;
+                flex: none
+            }
+
+            .acct #av {
+                width: 108px;
+                height: 108px;
+                border-radius: 50%;
+                overflow: hidden;
+                border: 4px solid #fff;
+                background: #e8f1ff;
+                display: grid;
+                place-items: center
+            }
+
+                .acct #av img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    object-position: 50% 20%
+                }
+
+                .acct #av .i {
+                    width: 56px;
+                    height: 56px
+                }
+
+            .acct .cam {
+                position: absolute;
+                right: 0;
+                bottom: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--g);
+                display: grid;
+                place-items: center;
+                cursor: pointer
+            }
+
+                .acct .cam .i {
+                    stroke: #fff
+                }
+
+            .acct .tag {
+                display: inline-block;
+                padding: 2px 12px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--g);
+                background: color-mix(in srgb,var(--g) 14%,var(--c))
+            }
+
+            .acct .ln {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-height: 42px;
+                border-bottom: 1px solid var(--b)
+            }
+
+                .acct .ln:last-child {
+                    border: 0
+                }
+
+                .acct .ln > span {
+                    width: 130px;
+                    flex: none
+                }
+
+                .acct .ln > .gr {
+                    flex: 1;
+                    min-width: 0
+                }
+
+                .acct .ln input:not(.tg), .acct .ln select {
+                    flex: 1;
+                    min-width: 0;
+                    padding: 8px 0;
+                    background: var(--c);
+                    color: var(--t)
+                }
+
+            .acct .btn {
+                display: inline-flex;
+                justify-content: center;
+                gap: 8px;
+                align-items: center;
+                padding: 8px 14px;
+                border-radius: 9px;
+                font-weight: 600;
+                color: var(--g);
+                background: color-mix(in srgb,var(--g) 10%,var(--c))
+            }
+
+                .acct .btn.on, .acct .btn.pri {
+                    background: var(--g);
+                    color: #fff
+                }
+
+                    .acct .btn.pri .i, .acct .btn.on .i {
+                        stroke: #fff
+                    }
+
+            .acct .two {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px
+            }
+
+            .acct .ed {
+                cursor: pointer;
+                padding: 5px;
+                border-radius: 8px;
+                display: grid
+            }
+
+            .acct .tg {
+                appearance: none;
+                width: 42px;
+                height: 24px;
+                border-radius: 12px;
+                background: #cbd5e1;
+                position: relative;
+                cursor: pointer;
+                flex: none
+            }
+
+                .acct .tg::after {
+                    content: "";
+                    position: absolute;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 50%;
+                    background: #fff;
+                    top: 3px;
+                    left: 3px
+                }
+
+                .acct .tg:checked {
+                    background: var(--g)
+                }
+
+                    .acct .tg:checked::after {
+                        left: 21px
+                    }
+
+                .acct .tg:disabled {
+                    opacity: .5;
+                    cursor: default
+                }
+
+            .acct .dot {
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                cursor: pointer
+            }
+
+                .acct .dot.on {
+                    box-shadow: 0 0 0 2px var(--c),0 0 0 4px var(--g)
+                }
+
+            .acct .flag {
+                background: #da251d;
+                color: #ff0;
+                width: 24px;
+                height: 16px;
+                display: grid;
+                place-items: center;
+                font-size: 11px;
+                border-radius: 2px
+            }
+
+            .acct .del {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+                text-align: left;
+                background: #fde8ec;
+                border: 1px solid #f5b5c0;
+                border-radius: 14px;
+                padding: 14px 16px;
+                color: #c81e3a;
+                cursor: pointer
+            }
+
+                .acct .del .i {
+                    stroke: #c81e3a
+                }
+
+                .acct .del small {
+                    color: #7a3b47;
+                    display: block
+                }
+
+            .acct dialog {
+                margin: auto;
+                border: 0;
+                border-radius: 14px;
+                padding: 20px;
+                width: min(380px,92vw);
+                background: var(--c);
+                color: var(--t)
+            }
+
+                .acct dialog::backdrop {
+                    background: #0007
+                }
+
+                .acct dialog form {
+                    display: grid;
+                    gap: 10px
+                }
+
+                .acct dialog input {
+                    border: 1px solid var(--b);
+                    border-radius: 9px;
+                    padding: 10px
+                }
+
+            .acct :focus-visible {
+                outline: 2px solid var(--g);
+                outline-offset: 2px
+            }
+
+            @@media(max-width:760px) {
+                .acct .grid {
+                    grid-template-columns: 1fr
+                }
+
+                .acct .ln > span {
+                    width: 110px
+                }
+
+                .acct .wrapx {
+                    flex-wrap: wrap;
+                    padding: 8px 0
+                }
+            }
+    </style>
+</head>
+<body class="acct">
+    <svg hidden>
+        <symbol id="user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" /></symbol>
+        <symbol id="cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 16a3 3 0 100-6 3 3 0 000 6z" /></symbol>
+        <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z" /></symbol>
+        <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4" /></symbol>
+        <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4" /></symbol>
+        <symbol id="pc" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4" /></symbol>
+        <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4" /></symbol>
+        <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" /></symbol>
+    </svg>
+    <main>
+        <a href="/">← Quay lại</a>
+        <div class="hd"><svg class="i"><use href="#user" /></svg><div><h1>Hồ sơ cá nhân</h1><small>Quản lý thông tin tài khoản, bảo mật và tùy chỉnh giao diện hệ thống.</small></div></div>
+        @if (TempData["Msg"] != null)
+        {
+            <p class="cd" role="status" style="margin-bottom:12px">@TempData["Msg"]</p>
+        }
+        <div class="grid">
+            <div class="col">
+                <form method="post" action="/Account/UpdateProfile" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <button hidden></button> @* phím Enter = Lưu, không phải xóa ảnh *@
+                    <div class="cd top">
+                        <div class="avw">
+                            <div id="av">@if (Model.AvatarPath != null) {
+                                <img src="@Model.AvatarPath" alt="Ảnh đại diện">
+                            } else
+                            {
+
+                                <svg class="i"><use href="#user" /></svg>
+                            }
+                        </div>
+                        <label class="cam" title="Đổi ảnh (tối đa 2 MB)"><svg class="i"><use href="#cam" /></svg><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" hidden></label>
+                    </div>
+                    <div style="min-width:0;overflow-wrap:anywhere">
+                        <h1 style="font-size:22px">@name</h1><p>✉ @Model.Email</p><span class="tag">@role</span>
+                        @if (Model.AvatarPath != null)
+                        {
+                            <p><button class="mu" formaction="/Account/RemoveAvatar" formnovalidate>Dùng ảnh mặc định</button></p>
+                        }
+                    </div>
+                </div>
+                <div class="cd">
+                    <h3>Thông tin cá nhân</h3>
+                    <label class="ln"><span>Tên hiển thị</span><input name="name" value="@Model.DisplayName" maxlength="100"><span class="ed" style="width:auto"><svg class="i"><use href="#pen" /></svg></span></label>
+                    <label class="ln"><span>Số điện thoại</span><input name="phone" type="tel" value="@phone" maxlength="15" pattern="[0-9+ ]{9,15}" placeholder="Nhập số điện thoại"><span class="ed" style="width:auto"><svg class="i"><use href="#pen" /></svg></span></label>
+                    <label class="ln"><span>Ngày sinh</span><input name="dob" type="date" value="@dob"></label>
+                    <label class="ln">
+                        <span>Giới tính</span>
+                        <select name="sex">
+                            <option value="">Chưa chọn</option>
+                            @foreach (var x in new[] { "Nam", "Nữ", "Khác" })
+                            {
+                                <option selected="@(sex == x)">@x</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="ln"><span>Địa chỉ</span><input name="addr" value="@addr" maxlength="200" placeholder="Chưa cập nhật"><span class="ed" style="width:auto"><svg class="i"><use href="#pen" /></svg></span></label>
+                    <div class="ln"><span>Vai trò</span><b class="tag">@role</b></div>
+                </div>
+                <div class="two"><button class="btn pri">Lưu thay đổi</button><button type="button" class="btn" onclick="location.reload()">↻ Đặt lại</button></div>
+            </form>
+        </div>
+        <div class="col">
+            <div class="cd">
+                <h3>Bảo mật tài khoản</h3>
+                <div class="ln"><svg class="i"><use href="#lock" /></svg><span>Mật khẩu</span><b class="gr">•••••••••</b><button type="button" class="btn" onclick="dlgPw.showModal()">Đổi mật khẩu</button></div>
+                <div class="ln"><svg class="i"><use href="#shield" /></svg><span>Xác thực 2 lớp</span><span class="gr mu">Chưa hỗ trợ</span><input type="checkbox" class="tg" disabled aria-label="Xác thực 2 lớp"></div>
+                <div class="ln"><svg class="i"><use href="#pc" /></svg><span>Thiết bị</span><span class="gr">Thiết bị này</span><button type="button" class="btn" onclick="dlgDev.showModal()">Xem chi tiết ›</button></div>
+            </div>
+            <div class="cd">
+                <h3>Tùy chỉnh giao diện</h3>
+                <div class="ln wrapx"><span>Giao diện</span><button type="button" class="btn" data-th="light">☀ Sáng</button><button type="button" class="btn" data-th="dark">☾ Tối</button><button type="button" class="btn" data-th="">Tự động</button></div>
+                <div class="ln">
+                    <span>Màu chủ đạo</span>
+                    @foreach (var c in new[] { "#1769e8", "#16a35a", "#8b3cf0", "#f5820d", "#14b0bd" })
+                    {
+                        <button type="button" class="dot" data-color="@c" style="background:@c" aria-label="Màu @c"></button>
+                    }
+                </div>
+                <label class="ln"><span>Ngôn ngữ</span><i class="flag">★</i><select><option>Tiếng Việt</option></select></label>
+                <label class="ln"><svg class="i"><use href="#bell" /></svg><div class="gr">Thông báo hệ thống<br><small>Nhận thông báo về hoạt động quan trọng</small></div><input type="checkbox" class="tg" id="noti"></label>
+            </div>
+            <button type="button" class="del" onclick="dlgDel.showModal()"><svg class="i"><use href="#trash" /></svg><span style="flex:1"><b>Xóa tài khoản</b><small>Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu.</small></span>›</button>
+        </div>
+    </div>
+</main>
+<dialog id="dlgPw">
+    <form method="post" action="/Account/ChangePassword">
+        @Html.AntiForgeryToken()
+        <h3>Đổi mật khẩu</h3>
+        <input name="current" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password" required>
+        <input name="password" type="password" placeholder="Mật khẩu mới" autocomplete="new-password" required>
+        <input name="confirm" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" required>
+        <button class="btn pri">Đổi mật khẩu</button><button class="btn" formmethod="dialog" formnovalidate>Đóng</button>
+    </form>
+</dialog>
+<dialog id="dlgDel">
+    <form method="post" action="/Account/DeleteAccount">
+        @Html.AntiForgeryToken()
+        <h3>Xóa tài khoản?</h3><p>Không thể khôi phục. Nhập mật khẩu để xác nhận.</p>
+        <input name="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+        <button class="btn" style="background:#c81e3a;color:#fff">Xóa vĩnh viễn</button><button class="btn" formmethod="dialog" formnovalidate>Hủy</button>
+    </form>
+</dialog>
+<dialog id="dlgDev"><form method="dialog"><h3>Thiết bị đang dùng</h3><p id="ua" class="mu"></p><button class="btn">Đóng</button></form></dialog>
+<script>
+        (() => {
+            const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+            $('[name=avatar]').onchange = e => { const f = e.target.files[0]; if (f) $('#av').innerHTML = '<img src="' + URL.createObjectURL(f) + '" alt="">' };
+            $('#ua').textContent = navigator.userAgent;
+            let st;
+            const paint = () => {
+                const s = st.S.set, r = document.documentElement, color = s.color || '#1769e8';
+                if (s.th) r.dataset.theme = s.th; else r.removeAttribute('data-theme');
+                r.style.setProperty('--g', color);
+                $$('[data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === (s.th || '')));
+                $$('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === color));
+                $('#noti').checked = s.noti !== false;
+            };
+            const put = (k, v) => { if (!st) return; st.S.set[k] = v; paint(); fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st) }) };
+            $$('[data-th]').forEach(b => b.onclick = () => put('th', b.dataset.th));
+            $$('[data-color]').forEach(b => b.onclick = () => put('color', b.dataset.color));
+            $('#noti').onchange = e => put('noti', e.target.checked);
+            fetch('/api/state').then(r => r.ok ? r.json() : null).then(d => { if (d) { d.S.set = d.S.set || {}; st = d; paint() } });
+        })();
+</script>
+</body>
+</html>

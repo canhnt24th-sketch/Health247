@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Core.Database;
 using Health247.Web.Extensions;
 using Core.Database.Models;
@@ -88,10 +89,19 @@ public class AccountController(UserManager<User> users, SignInManager<User> sign
 
     // ---------- Hồ sơ cá nhân + ảnh đại diện ----------
     [Authorize, HttpGet]
-    public async Task<IActionResult> Profile() => View(await users.GetUserAsync(User));
+    public async Task<IActionResult> Profile()
+    {
+        var u = (await users.GetUserAsync(User))!;
+        var p = await db.Profiles.FindAsync(u.Id);
+        var me = JsonNode.Parse(p?.Extra ?? "{}")!["me"];
+        ViewBag.Dob = p?.Dob; ViewBag.Sex = p?.Sex;
+        ViewBag.Addr = me?["addr"]?.ToString();
+        ViewBag.Phone = me?["phone"]?.ToString() ?? u.PhoneNumber;
+        return View(u);
+    }
 
     [Authorize, HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateProfile(string? name, IFormFile? avatar)
+    public async Task<IActionResult> UpdateProfile(string? name, IFormFile? avatar, string? phone, string? dob, string? sex, string? addr)
     {
         var u = (await users.GetUserAsync(User))!;
         u.DisplayName = name?.Trim();
@@ -109,6 +119,17 @@ public class AccountController(UserManager<User> users, SignInManager<User> sign
             var file = $"{u.Id}-{Guid.NewGuid():N}{ext}";
             await System.IO.File.WriteAllBytesAsync(Path.Combine(dir, file), bytes);
             u.AvatarPath = "/uploads/avatars/" + file;
+        }
+        // Chỉ trang Hồ sơ gửi các trường này (nơi khác chỉ đổi tên/ảnh thì giữ nguyên)
+        if (Request.Form.ContainsKey("addr"))
+        {
+            u.PhoneNumber = phone?.Trim();
+            var p = await db.Profiles.FindAsync(u.Id) ?? db.Profiles.Add(new UserProfile { UserId = u.Id }).Entity;
+            p.Dob = dob; p.Sex = sex;
+            var extra = JsonNode.Parse(p.Extra)!.AsObject();
+            if (extra["me"] is not JsonObject me) extra["me"] = me = new JsonObject();
+            me["phone"] = u.PhoneNumber; me["addr"] = addr?.Trim(); me["dob"] = dob; me["sex"] = sex;
+            p.Extra = extra.ToJsonString();
         }
         await users.UpdateAsync(u);
         TempData["Msg"] = "Đã lưu hồ sơ.";
@@ -138,6 +159,22 @@ public class AccountController(UserManager<User> users, SignInManager<User> sign
             TempData["Msg"] = r.Succeeded ? "Đã đổi mật khẩu." : string.Join(" ", r.Errors.Select(e => e.Description));
         }
         return RedirectToAction(nameof(Profile));
+    }
+
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAccount(string? password)
+    {
+        var u = (await users.GetUserAsync(User))!;
+        string? error = null;
+        if (!await users.CheckPasswordAsync(u, password ?? "")) error = "Mật khẩu không đúng.";
+        else if (await users.IsInRoleAsync(u, "Admin") && (await users.GetUsersInRoleAsync("Admin")).Count == 1)
+            error = "Không thể xóa tài khoản Admin duy nhất.";
+        if (error != null) { TempData["Msg"] = error; return RedirectToAction(nameof(Profile)); }
+        DeleteAvatar(u);
+        await users.DeleteAsync(u);
+        await signIn.SignOutAsync();
+        await db.AuditAsync(u.Email, "account.delete");
+        return RedirectToAction(nameof(Login));
     }
 
     static string? Ext(byte[] b) =>
