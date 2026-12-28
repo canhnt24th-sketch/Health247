@@ -90,3 +90,63 @@
     box.append(sug);
     sug.addEventListener('click', e => { if (e.target.closest('button')) box.open = false; });
 })();
+
+// Đổi nền khung chat chính, mở bằng nút ⓘ (chỉ thêm, không đổi logic cũ)
+(() => {
+    const head = document.querySelector('.chat .ch'), box = document.getElementById('msgs');
+    const info = head?.querySelector('.ib:not(.mob)');
+    if (!info || !box) return;
+    const KEY = 'h247bg:' + (document.body.dataset.name || 'Bạn');
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
+
+    document.head.insertAdjacentHTML('beforeend', `<style>
+        .chat .ch { position: relative; }
+        .bgp { position: absolute; top: 100%; right: 16px; z-index: 20; display: grid; gap: 10px; width: 250px; padding: 14px; background: var(--c); border: 1px solid var(--b); border-radius: 14px; box-shadow: 0 10px 30px #0003; font-size: 14px; }
+        .bgp[hidden] { display: none; }
+        .bgp label, .bgp button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--b); border-radius: 10px; cursor: pointer; }
+        .bgp input[type=color] { width: 34px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+    </style>`);
+    head.insertAdjacentHTML('beforeend', `<div class="bgp" hidden>
+        <b>Nền khung chat</b>
+        <label>Chọn màu<input type="color" value="#eaf3ff"></label>
+        <label>Tải ảnh từ thiết bị<input type="file" accept="image/*" hidden></label>
+        <button type="button">Về mặc định</button></div>`);
+
+    const panel = head.querySelector('.bgp');
+    const color = panel.querySelector('[type=color]'), file = panel.querySelector('[type=file]');
+    if (cfg.color) color.value = cfg.color;
+
+    const paint = () => box.style.background = cfg.img ? `url("${cfg.img}") center/cover` : cfg.color || '';
+    const save = () => {
+        paint();
+        try { localStorage.setItem(KEY, JSON.stringify(cfg)); }
+        catch { alert('Ảnh quá lớn, chỉ giữ được đến khi tải lại trang.'); }
+    };
+
+    info.title = 'Đổi nền chat';
+    info.addEventListener('click', () => panel.hidden = !panel.hidden);
+    document.addEventListener('click', e => {
+        if (!panel.contains(e.target) && !info.contains(e.target)) panel.hidden = true;
+    });
+    color.oninput = () => { cfg = { color: color.value }; save(); };
+    panel.querySelector('button').onclick = () => { cfg = {}; color.value = '#eaf3ff'; save(); };
+    file.onchange = () => {
+        const f = file.files[0];
+        file.value = '';
+        if (!f) return;
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => {
+            // thu nhỏ ảnh trước khi lưu cho nhẹ
+            const r = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+            c.width = img.width * r; c.height = img.height * r;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            cfg = { img: c.toDataURL('image/jpeg', .8) };
+            save();
+        };
+        img.onerror = () => alert('Không đọc được ảnh này.');
+        img.src = url;
+    };
+    paint();
+})();
