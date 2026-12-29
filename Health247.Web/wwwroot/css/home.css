@@ -1,0 +1,183 @@
+﻿/* Trang chủ – chỉ áp dụng cho khung giữa (.hp) */
+.hp {
+    --gr: #15914a;
+    --bl: #1d6fe8;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    container-type: inline-size
+}
+
+    .hp header h2 {
+        font-size: 26px
+    }
+
+    .hp header p, .hp-stat small {
+        color: var(--m)
+    }
+
+    .hp h4 {
+        display: flex;
+        align-items: center;
+        gap: 6px
+    }
+
+.hp-hero, .hp-cta {
+    border: 1px solid #d5e6f2;
+    border-radius: 16px;
+    color: #0b1f4d
+}
+
+.hp-hero {
+    padding: 24px 40% 24px 24px;
+    min-height: 150px;
+    background: url(../images/home-hero.svg) right bottom / auto 100% no-repeat, linear-gradient(100deg, #eef6ff, #e3f5ee)
+}
+
+    .hp-hero h3 {
+        font-size: 25px;
+        margin: 0 0 8px
+    }
+
+    .hp-hero b {
+        color: var(--gr)
+    }
+
+.hp-cta {
+    padding: 18px 18px 18px 170px;
+    background: url(../images/home-robot.svg) 16px center / 140px no-repeat, linear-gradient(110deg, #f3f9ff 55%, #d9f3e2)
+}
+
+    .hp-cta h3 {
+        margin: 0 0 4px
+    }
+
+    .hp-cta button {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        padding: 11px 26px;
+        border-radius: 24px;
+        background: var(--gr);
+        color: #fff;
+        font-weight: 700
+    }
+
+.hp-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px
+}
+
+.hp-quick {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px
+}
+
+    .hp-stat, .hp-quick button, .hp-card {
+        background: var(--c);
+        border: 1px solid var(--b);
+        border-radius: 12px
+    }
+
+.hp-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    text-align: left
+}
+
+    .hp-stat b {
+        display: block;
+        font-size: 22px
+    }
+
+.hp-ic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #e3efff;
+    color: var(--bl)
+}
+
+    .hp-ic.g {
+        background: #e2f6e9;
+        color: var(--gr)
+    }
+
+.hp-quick button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 4px;
+    font-size: 13px;
+    color: var(--t)
+}
+
+.hp-quick svg {
+    width: 26px;
+    height: 26px;
+    color: var(--gr)
+}
+
+.hp-stat:hover, .hp-quick button:hover {
+    border-color: var(--gr);
+    box-shadow: 0 4px 14px #0f62a81f
+}
+
+.hp-card {
+    padding: 14px
+}
+
+.hp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.hp-seg button {
+    padding: 6px 16px;
+    border: 1px solid var(--b);
+    border-radius: 18px
+}
+
+    .hp-seg button.on {
+        background: var(--gr);
+        border-color: var(--gr);
+        color: #fff
+    }
+
+.hp-chart {
+    position: relative;
+    height: 200px;
+    margin-top: 8px
+}
+
+@container (max-width: 640px) {
+    .hp-stats {
+        grid-template-columns: repeat(2, 1fr)
+    }
+
+    .hp-quick {
+        grid-template-columns: repeat(3, 1fr)
+    }
+
+    .hp-hero {
+        padding-right: 24px;
+        background-size: auto 60%, auto
+    }
+
+    .hp-cta {
+        padding-left: 18px;
+        background: linear-gradient(110deg, #f3f9ff 55%, #d9f3e2)
+    }
+}

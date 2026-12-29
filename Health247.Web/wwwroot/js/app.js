@@ -106,7 +106,7 @@
         if (out.length) { out.push('<p class="nt">Dữ liệu chỉ được lưu vào bảng theo dõi sau khi bạn xác nhận.</p>'); return say(out) }
         if (/thuốc/i.test(t)) return say(['<p>Mình không thể kê đơn hoặc hướng dẫn tự ý thay đổi thuốc. Hãy hỏi bác sĩ hoặc dược sĩ; bạn có thể gửi đơn thuốc để mình giúp tóm tắt thông tin.</p>', REP[2]]);
         const k = /chế độ ăn|ăn uống|dinh dưỡng|muối|mỡ/i.test(t) ? ['Dinh dưỡng', 'Ưu tiên rau xanh, cá, ngũ cốc nguyên hạt; giảm muối và đồ chiên rán.'] : /vận động|tập|thể dục|đi bộ/i.test(t) ? ['Vận động', 'Đi bộ nhanh 30 phút/ngày, 5 ngày/tuần, tăng dần cường độ.'] : null;
-        if (k) { S.adv.push({ c: k[0], t: k[1], s: 0, cr: day(), du: day(7) }); tab(); return say([`<h4>${ic('spark')} Gợi ý ${k[0].toLowerCase()}</h4><p>${k[1]}</p>`, '<p>Mình đã thêm gợi ý này vào tab “Lời khuyên” để bạn theo dõi tiến độ.</p>', REP[2]]) }
+        if (k) { const dup = S.adv.some(a => a.t == k[1]); if (!dup) { S.adv.push({ c: k[0], t: k[1], s: 0, cr: day(), du: day(7) }); tab() } return say([`<h4>${ic('spark')} Gợi ý ${k[0].toLowerCase()}</h4><p>${k[1]}</p>`, dup ? '<p>Gợi ý này đã có sẵn trong tab “Lời khuyên”.</p>' : '<p>Mình đã thêm gợi ý này vào tab “Lời khuyên” để bạn theo dõi tiến độ.</p>', REP[2]]) }
         return say(['<p>Mình chưa thấy dữ liệu sức khỏe trong tin nhắn. Bạn có thể gửi: “huyết áp 145/92, nhịp tim 86 lần/phút”, “nặng 68 kg, cao 1m70”, hoặc tải kết quả xét nghiệm (PDF/ảnh).</p>'])
     }
     async function send(t) {
@@ -119,8 +119,9 @@
         const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
         if (a == 'cp') { try { await navigator.clipboard.writeText(b.closest('.bub').querySelector('.body').innerText); toast('Đã sao chép') } catch (x) { toast('Không thể sao chép') } }
         if (a == 'up' || a == 'dn') { b.parentNode.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); toast('Cảm ơn bạn đã đánh giá') }
-        if (a == 'rg') { const u = conv().m.filter(m => m.r == 'u').pop(); if (u) reply(u.x || '', u.f, u.fl) }
+        if (a == 'rg') { const u = conv().m.filter(m => m.r == 'u').pop(), am = conv().m.filter(m => m.r == 'a').pop(); if (u) reply(u.x || '', u.f, u.fl, !!am && /AI đã cập nhật bảng bên phải/.test(am.h)) }
         if (b.dataset.ok) { const x = X[b.dataset.ok]; if (!x) return toast('Dữ liệu chờ xác nhận đã hết hạn, hãy gửi lại'); if (x.k == 'bp') S.bp.push([short(), x.s, x.dia, x.hr || '–']); else if (x.k == 'lab') S.lab.push({ d: short(), k: x.n, v: x.v, u: x.u }); else { S.h = x.h; S.bmi.push([short(), x.w]) } done(b.dataset.ok, '✓ Đã xác nhận và lưu vào bảng theo dõi'); tab() }
+        if (b.dataset.undo) { const id = b.dataset.undo, u = UNDO[id]; if (!u) { done(id, '✓ AI đã cập nhật bảng bên phải (đã lưu, không thể hoàn tác sau khi tải lại trang)'); return toast('Không thể hoàn tác sau khi tải lại trang') } u.forEach(f => f()); delete UNDO[id]; done(id, '↩ Đã hoàn tác thay đổi của AI'); save(); tab() }
         if (b.dataset.no) done(b.dataset.no, 'Đã bỏ qua dữ liệu này.')
     };
     $('#clip').onclick = () => $('#file').click();
@@ -159,9 +160,18 @@
     $('#pb').onchange = e => { const t = e.target; if (t.id == 'rng') { R = +t.value; tab() } else if (t.dataset.c != null) { S.adv[t.dataset.c].s = t.checked ? 2 : 0; tab() } };
     $('#pb').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const a = S.adv[b.dataset.s]; a.s = (a.s + 1) % 3; tab() } };
     /* ===== AI thật, trang menu, form hồ sơ ===== */
-    const SYS = 'Bạn là Health247 AI, trợ lý sức khỏe cá nhân. Trả lời MỌI câu hỏi của người dùng bằng tiếng Việt, rõ ràng, dùng Markdown (tiêu đề ##, bảng, danh sách) khi phù hợp. Tuân theo kieuTraLoi trong dữ liệu (Ngắn gọn hoặc Chi tiết). Luôn đối chiếu với DỮ LIỆU NGƯỜI DÙNG (hồ sơ cá nhân, hồ sơ bệnh án, chỉ số, lịch sử điều trị, nhắc lịch, lời khuyên) khi liên quan. Không chẩn đoán chắc chắn, không kê đơn, không yêu cầu đổi hay ngừng thuốc; chỉ dùng khoảng tham chiếu có trong tài liệu hoặc nguồn rõ ràng; với dấu hiệu nghiêm trọng hãy khuyên đi khám. Nếu đọc được chỉ số mới từ tài liệu hoặc tin nhắn, thêm ở CUỐI câu trả lời đúng một dòng <data>JSON</data> dạng {"m":[{"k":"bp","s":145,"d":92,"hr":86},{"k":"wt","w":68,"h":1.7},{"k":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}],"a":[{"c":"Dinh dưỡng","t":"..."}]} (c là Dinh dưỡng, Vận động, Theo dõi chỉ số hoặc Tái khám). Không có thì bỏ dòng này.';
+    const SYS = `Bạn là Health247 AI, trợ lý sức khỏe cá nhân. Trả lời MỌI câu hỏi của người dùng bằng tiếng Việt, rõ ràng, dùng Markdown (tiêu đề ##, bảng, danh sách) khi phù hợp. Tuân theo kieuTraLoi trong dữ liệu (Ngắn gọn hoặc Chi tiết). Luôn đối chiếu với DỮ LIỆU NGƯỜI DÙNG (hồ sơ cá nhân, hồ sơ bệnh án, chỉ số, lịch sử điều trị, nhắc lịch, lời khuyên) khi liên quan. Không chẩn đoán chắc chắn, không kê đơn, không yêu cầu đổi hay ngừng thuốc; chỉ dùng khoảng tham chiếu có trong tài liệu hoặc nguồn rõ ràng; với dấu hiệu nghiêm trọng hãy khuyên đi khám. Nếu đọc được chỉ số mới từ tài liệu hoặc tin nhắn, thêm ở CUỐI câu trả lời đúng một dòng <data>JSON</data> dạng {"m":[{"k":"bp","s":145,"d":92,"hr":86},{"k":"wt","w":68,"h":1.7},{"k":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}],"a":[{"c":"Dinh dưỡng","t":"..."}]} (c là Dinh dưỡng, Vận động, Theo dõi chỉ số hoặc Tái khám). Không có thì bỏ dòng này.
+Khi nói về chỉ số, CHỈ dùng số liệu trong DỮ LIỆU NGƯỜI DÙNG, lấy lần đo mới nhất (phần tử cuối mảng) và không tự bịa số.
+THAO TÁC DỮ LIỆU Ở BẢNG BÊN PHẢI: bạn được tự thêm, sửa, xóa các mục ở bảng bên phải của người dùng (Lời khuyên, Huyết áp, Cân nặng, Xét nghiệm) khi và CHỈ KHI người dùng yêu cầu rõ ràng, ví dụ "thêm cho mình 1 lời khuyên", "xóa lời khuyên số 2", "đánh dấu lời khuyên 1 là hoàn thành", "sửa lần đo huyết áp cuối thành 120/80". Để thực hiện, thêm ở CUỐI câu trả lời đúng một dòng <data>{"ops":[...]}</data>; ứng dụng sẽ tự áp dụng ngay các thao tác trong ops, không cần người dùng xác nhận (nếu cần cả "m" và "a" thì đặt chung trong cùng một dòng <data>).
+Cú pháp mỗi thao tác, trong đó i là số thứ tự "stt" của mục trong DỮ LIỆU NGƯỜI DÙNG (bắt đầu từ 1):
+- Lời khuyên: {"op":"add","on":"adv","c":"Dinh dưỡng","t":"nội dung"}; {"op":"update","on":"adv","i":2,"t":"nội dung mới","c":"Vận động","st":2}; {"op":"delete","on":"adv","i":2}. st là 0 (Chưa thực hiện), 1 (Đang thực hiện) hoặc 2 (Hoàn thành); khi sửa chỉ gửi các trường cần đổi.
+- Huyết áp: {"op":"add","on":"bp","s":120,"d":80,"hr":70}; {"op":"update","on":"bp","i":3,"s":118,"d":78}; {"op":"delete","on":"bp","i":3}.
+- Cân nặng: {"op":"add","on":"bmi","w":68,"h":1.7}; {"op":"update","on":"bmi","i":2,"w":67}; {"op":"delete","on":"bmi","i":2}.
+- Xét nghiệm: {"op":"add","on":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}; {"op":"update","on":"lab","i":1,"v":5.4}; {"op":"delete","on":"lab","i":1}.
+Xóa nhiều mục: gửi từng thao tác delete theo stt hiện tại trong dữ liệu (không tự dịch số thứ tự), hoặc {"op":"delete","on":"adv","all":true} để xóa hết một loại. Khi người dùng nhờ thêm lời khuyên mà không nêu nội dung, hãy tự soạn 1 lời khuyên phù hợp với dữ liệu của họ và KHÔNG trùng với lời khuyên đã có. Nếu yêu cầu mơ hồ (không rõ mục nào) thì hỏi lại, đừng đoán.
+QUY TẮC: chỉ nói "đã thêm/sửa/xóa" khi bạn thật sự gửi dòng <data> chứa thao tác đó. Không dùng bảng Markdown để giả vờ đã ghi dữ liệu; sau thao tác chỉ cần 1-2 câu xác nhận ngắn. Không thao tác khi người dùng chỉ hỏi thông tin.`;
     const today = () => new Date().toISOString().slice(0, 10), NT = '<p class="nt">Thông tin chỉ mang tính tham khảo, không thay thế bác sĩ.</p>';
-    const ctx = () => JSON.stringify({ kieuTraLoi: S.set.ai || 'Ngắn gọn', hoSoCaNhan: (({ cccd, phone, email, addr, ...r }) => r)(S.me), hoSoBenhAn: S.rec, chiSo: { huyetAp: S.bp.map(r => ({ ngay: r[0], tamThu: r[1], tamTruong: r[2], nhipTim: r[3] })), canNang: S.bmi.map(r => ({ ngay: r[0], kg: r[1] })), chieuCaoM: S.h, xetNghiem: S.lab }, lichSuDieuTri: S.tx, nhacLich: S.rm, loiKhuyen: S.adv.map(a => ({ loai: a.c, noiDung: a.t, trangThai: ST[a.s] })) });
+    const ctx = () => JSON.stringify({ kieuTraLoi: S.set.ai || 'Ngắn gọn', hoSoCaNhan: (({ cccd, phone, email, addr, ...r }) => r)(S.me), hoSoBenhAn: S.rec, chiSo: { huyetAp: S.bp.map((r, i) => ({ stt: i + 1, ngay: r[0], tamThu: r[1], tamTruong: r[2], nhipTim: r[3] })), canNang: S.bmi.map((r, i) => ({ stt: i + 1, ngay: r[0], kg: r[1] })), chieuCaoM: S.h, xetNghiem: S.lab.map((l, i) => ({ stt: i + 1, ngay: l.d, ten: l.k, giaTri: l.v, donVi: l.u })) }, lichSuDieuTri: S.tx, nhacLich: S.rm, loiKhuyen: S.adv.map((a, i) => ({ stt: i + 1, loai: a.c, noiDung: a.t, trangThai: ST[a.s] })) });
     const chol = () => { const x = S.lab.filter(l => l.k == 'Cholesterol').pop(); return x ? mrow('flask', 'Cholesterol', fmt(x.v), x.u, x.v >= 5.2 ? ['Hơi cao', 'y'] : ['Bình thường', 'g']) : '' };
     const md = s => {
         let o = '', ul = 0, tb = 0; const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -195,16 +205,82 @@
         if (fl) { if (fl.type == 'application/pdf') u += '\n\n[Nội dung PDF "' + fl.name + '"]\n' + (await pdfText(fl)).slice(0, 20000); else if ((await sm.limits()).images) im = [fl] }
         const r = await sm([{ role: 'user', content: SYS + '\n\nDỮ LIỆU NGƯỜI DÙNG (JSON):\n' + ctx() }, { role: 'assistant', content: 'Đã nhận dữ liệu.' }].concat(his, [{ role: 'user', content: u }]), { images: im, cache: false }); return r.text
     }
-    function parse(r) {
+    /* ===== AI tự thêm / sửa / xóa dữ liệu ở bảng bên phải (có nút Hoàn tác) ===== */
+    const UNDO = {}, ADVC = ['Dinh dưỡng', 'Vận động', 'Theo dõi chỉ số', 'Tái khám'], OTAB = { lab: 0, bmi: 1, bp: 2, adv: 3 }, ONM = { adv: 'lời khuyên', bp: 'lần đo huyết áp', bmi: 'lần đo cân nặng', lab: 'kết quả xét nghiệm' };
+    const CRUD = /(thêm|xóa|xoá|bỏ|sửa|cập nhật|đổi|chỉnh|đánh dấu).{0,40}(lời khuyên|gợi ý|huyết áp|cân nặng|bmi|xét nghiệm|cholesterol)|(lời khuyên|gợi ý|huyết áp|cân nặng|xét nghiệm).{0,40}(thêm|xóa|xoá|sửa|cập nhật|đánh dấu)/i;
+    const nm = v => { v = typeof v == 'string' ? v.replace(',', '.').trim() : v; return v === '' || v == null ? NaN : +v }, inr = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, clip = (t, n) => String(t == null ? '' : t).replace(/<[^>]*>/g, '').trim().slice(0, n);
+    function applyOps(ops) {
+        const L = { adv: S.adv, bp: S.bp, bmi: S.bmi, lab: S.lab }, base = {}, log = [], undo = [], skip = [], tabs = [];
+        Object.keys(L).forEach(k => base[k] = L[k].slice());   // số thứ tự (stt) của AI luôn tính theo danh sách ban đầu
+        const tgt = (on, o) => { const i = Math.floor(nm(o.i)); return i >= 1 && i <= base[on].length ? base[on][i - 1] : null };
+        const nameOf = (on, x) => on == 'adv' ? 'lời khuyên “' + esc(clip(x.t, 60)) + '”' : on == 'bp' ? 'huyết áp ' + x[1] + '/' + x[2] + ' mmHg (' + esc(String(x[0])) + ')' : on == 'bmi' ? 'cân nặng ' + fmt(x[1]) + ' kg (' + esc(String(x[0])) + ')' : 'xét nghiệm ' + esc(String(x.k)) + ' ' + fmt(x.v) + ' ' + esc(String(x.u || '')) + ' (' + esc(String(x.d)) + ')';
+        const put = (on, x) => { L[on].push(x); undo.push(() => { const i = L[on].indexOf(x); if (i >= 0) L[on].splice(i, 1) }); log.push('<b>Thêm</b> ' + nameOf(on, x)); tabs.push(OTAB[on]) };
+        const rm = (on, x) => { const i = L[on].indexOf(x); if (i < 0) return false; L[on].splice(i, 1); undo.push(() => L[on].splice(Math.min(i, L[on].length), 0, x)); return true };
+        const setH = h => { const h0 = S.h; S.h = h; undo.push(() => { S.h = h0 }) };
+        (Array.isArray(ops) ? ops : []).slice(0, 20).forEach(o => {
+            if (!o || typeof o != 'object') return;
+            const op = String(o.op || '').toLowerCase(), on = String(o.on || '').toLowerCase();
+            if (!L[on] || !['add', 'update', 'delete'].includes(op)) return skip.push('thao tác không hợp lệ');
+            if (op == 'add') {
+                if (on == 'adv') {
+                    const t = clip(o.t, 300); if (!t) return skip.push('lời khuyên không có nội dung');
+                    if (S.adv.some(a => String(a.t).trim().toLowerCase() == t.toLowerCase())) return skip.push('lời khuyên “' + esc(t.slice(0, 60)) + '” đã có sẵn');
+                    put('adv', { c: ADVC.includes(o.c) ? o.c : 'Theo dõi chỉ số', t: t, s: 0, cr: day(), du: day(7) })
+                } else if (on == 'bp') {
+                    const s_ = nm(o.s), d = nm(o.d), hr = nm(o.hr); if (!inr(s_, 50, 260) || !inr(d, 30, 160) || s_ <= d) return skip.push('số đo huyết áp không hợp lệ');
+                    put('bp', [short(), s_, d, inr(hr, 20, 250) ? hr : '–'])
+                } else if (on == 'bmi') {
+                    const w = nm(o.w), h = nm(o.h); if (!inr(w, 20, 300)) return skip.push('cân nặng không hợp lệ');
+                    if (inr(h, .5, 2.5)) setH(h); put('bmi', [short(), w])
+                } else {
+                    const n = clip(o.n, 40), v = nm(o.v); if (!n || !Number.isFinite(v)) return skip.push('kết quả xét nghiệm không hợp lệ');
+                    put('lab', { d: short(), k: n, v: v, u: clip(o.u, 20) })
+                }
+                return
+            }
+            if (op == 'update') {
+                const x = tgt(on, o); if (!x || !L[on].includes(x)) return skip.push('không tìm thấy ' + ONM[on] + ' số ' + esc(String(o.i)));
+                if (on == 'adv') {
+                    const old = { c: x.c, t: x.t, s: x.s }, t = clip(o.t, 300), st = nm(o.st); let c = 0;
+                    if (t) { x.t = t; c = 1 } if (ADVC.includes(o.c)) { x.c = o.c; c = 1 } if ([0, 1, 2].includes(st)) { x.s = st; c = 1 }
+                    if (!c) return skip.push('không có nội dung nào để sửa'); undo.push(() => Object.assign(x, old))
+                } else if (on == 'bp') {
+                    const old = x.slice(), s_ = nm(o.s), d = nm(o.d), hr = nm(o.hr), ns = Number.isFinite(s_) ? s_ : x[1], nd = Number.isFinite(d) ? d : x[2];
+                    if (!Number.isFinite(s_) && !Number.isFinite(d) && !Number.isFinite(hr)) return skip.push('không có nội dung nào để sửa');
+                    if (!inr(ns, 50, 260) || !inr(nd, 30, 160) || ns <= nd) return skip.push('số đo huyết áp không hợp lệ');
+                    x[1] = ns; x[2] = nd; if (inr(hr, 20, 250)) x[3] = hr; undo.push(() => x.splice(0, x.length, ...old))
+                } else if (on == 'bmi') {
+                    const old = x.slice(), w = nm(o.w), h = nm(o.h); if (!inr(w, 20, 300) && !inr(h, .5, 2.5)) return skip.push('không có nội dung nào để sửa');
+                    if (inr(w, 20, 300)) { x[1] = w; undo.push(() => x.splice(0, x.length, ...old)) } if (inr(h, .5, 2.5)) setH(h)
+                } else {
+                    const old = Object.assign({}, x), n = clip(o.n, 40), v = nm(o.v), u = clip(o.u, 20); let c = 0;
+                    if (n) { x.k = n; c = 1 } if (Number.isFinite(v)) { x.v = v; c = 1 } if (u) { x.u = u; c = 1 }
+                    if (!c) return skip.push('không có nội dung nào để sửa'); undo.push(() => Object.assign(x, old))
+                }
+                log.push('<b>Sửa</b> ' + nameOf(on, x) + (on == 'adv' ? ' – ' + ST[x.s] : '')); tabs.push(OTAB[on]); return
+            }
+            if (o.all === true) { const xs = L[on].slice(); if (!xs.length) return skip.push('không có ' + ONM[on] + ' nào để xóa'); xs.forEach(x => rm(on, x)); log.push('<b>Xóa</b> toàn bộ ' + xs.length + ' ' + ONM[on]); tabs.push(OTAB[on]); return }
+            const x = tgt(on, o); if (!x) return skip.push('không tìm thấy ' + ONM[on] + ' số ' + esc(String(o.i)));
+            const t = nameOf(on, x); if (rm(on, x)) { log.push('<b>Xóa</b> ' + t); tabs.push(OTAB[on]) } else skip.push(ONM[on] + ' số ' + esc(String(o.i)) + ' đã được xóa trước đó')
+        });
+        let h = '';
+        if (log.length) { const id = ++xid; UNDO[id] = undo.reverse(); h = `<div class="ext" data-x="${id}"><b>AI đã cập nhật bảng bên phải</b><ul>${log.map(x => '<li>' + x + '</li>').join('')}</ul><button data-undo="${id}">Hoàn tác</button></div>` }
+        if (skip.length) h += '<p class="nt">Chưa thực hiện: ' + [...new Set(skip)].join('; ') + '.</p>';
+        if (log.length) { save(); tab(tabs[0]); toast('AI đã cập nhật bảng bên phải') }
+        return h
+    }
+    function parse(r, q, noOps) {
         const mm = r.match(/<data>([\s\S]*?)<\/data>/); let d = {}; try { d = JSON.parse(mm[1]) } catch (x) { }
-        const parts = r.replace(/<data>[\s\S]*?(<\/data>|$)/, '').trim().split(/\n\s*\n/).filter(Boolean).map(md), m = d.m || [], a = d.a || [], cats = ['Dinh dưỡng', 'Vận động', 'Theo dõi chỉ số', 'Tái khám'];
+        const parts = r.replace(/<data>[\s\S]*?(<\/data>|$)/, '').trim().split(/\n\s*\n/).filter(Boolean).map(md), m = d.m || [], a = d.a || [];
         m.forEach(x => { if (x.k == 'bp') parts.push(ext({ k: 'bp', s: +x.s, dia: +x.d, hr: +x.hr || 0 })); else if (x.k == 'wt') { const h = +x.h || S.h; parts.push(ext({ k: 'bmi', w: +x.w, h: h, b: +(x.w / (h * h)).toFixed(1) })) } else if (x.k == 'lab') parts.push(ext({ k: 'lab', n: String(x.n), v: +x.v, u: String(x.u || '') })) });
-        a.forEach(x => S.adv.push({ c: cats.includes(x.c) ? x.c : 'Theo dõi chỉ số', t: String(x.t), s: 0, cr: day(), du: day(7) }));
-        if (a.length) { tab(); parts.push('<p>Mình đã thêm ' + a.length + ' gợi ý vào tab “Lời khuyên”.</p>') }
+        let ops = (Array.isArray(d.ops) ? d.ops : []).concat((Array.isArray(a) ? a : []).filter(x => x && x.t).map(x => ({ op: 'add', on: 'adv', c: x.c, t: x.t })));
+        if (noOps && ops.length) { parts.push('<p class="nt">Thao tác này đã được thực hiện ở lần trả lời trước nên mình không áp dụng lại.</p>'); ops = [] }
+        if (ops.length) { let h; try { h = applyOps(ops) } catch (e) { h = '<p class="nt">Không thực hiện được thao tác trên bảng bên phải.</p>' } if (h) parts.push(h) }
+        else if (!m.length && CRUD.test(q || '')) parts.push('<p class="nt">Lưu ý: chưa có thay đổi nào được ghi vào bảng bên phải. Bạn thử nói rõ hơn, ví dụ “xóa lời khuyên số 2” hoặc “thêm lời khuyên về giấc ngủ”.</p>');
         if (m.length) parts.push('<p class="nt">Chỉ số AI đọc được chỉ lưu vào bảng theo dõi sau khi bạn xác nhận.</p>');
         parts.push(NT); return parts
     }
-    function reply(t, f, fl) { return say(ask(t, fl).then(parse).catch(e => { toast(e.message || 'Chưa kết nối được AI'); return local(t, f, x => x) })) }
+    function reply(t, f, fl, noOps) { return say(ask(t, fl).then(r => parse(r, t, noOps)).catch(e => { toast(e.message || 'Chưa kết nối được AI'); return local(t, f, x => x) })) }
     const F = {
         rec: { t: 'Hồ sơ bệnh án', file: 1, f: [['title', 'Tiêu đề', 'text'], ['date', 'Ngày khám', 'date'], ['hosp', 'Cơ sở y tế', 'text'], ['type', 'Loại hồ sơ', 'select', RT], ['note', 'Ghi chú', 'area']], ln: r => `<b>${esc(r.title)}</b> · ${esc(r.type || '')} · ${r.date || ''}<br><small class="nt">${esc(r.hosp || '')}${r.note ? ' · ' + esc(r.note) : ''}${r.fn ? ' · 📎 ' + esc(r.fn) + (r.txt ? ' (AI đã đọc nội dung)' : '') : ''}</small>` },
         tx: { t: 'Lịch sử điều trị', f: [['date', 'Ngày', 'date'], ['title', 'Chẩn đoán / đợt điều trị', 'text'], ['doc', 'Bác sĩ / cơ sở điều trị', 'text'], ['note', 'Thuốc, phác đồ, kết quả', 'area']], ln: r => `<b>${esc(r.title)}</b> · ${r.date || ''}<br><small class="nt">${esc(r.doc || '')}${r.note ? ' · ' + esc(r.note) : ''}</small>` },
@@ -681,6 +757,38 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
         });
         if ($('#nll')) $('#nll').innerHTML = nList();
     }, 20000);
+
+    /* ===== TRANG CHỦ – GIAO DIỆN MỚI (chỉ đọc dữ liệu, không đổi logic) ===== */
+    Object.assign(P, { folder: 'M3 6h6l2 2h10v11H3z', steth: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', pill: 'M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7', cloud: 'M7 18a5 5 0 0 1-1-10 6 6 0 0 1 12 1 4 4 0 0 1 0 9M12 20v-8M9 15l3-3 3 3', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z' });
+    let HT = 'bp';   // biểu đồ đang xem: bp | bmi | wt
+    function hpChart() {
+        const d = mdy(HT == 'bp' ? S.bp : S.bmi), box = $('#hpbox'); if (!box) return;
+        if (!d.length) { box.innerHTML = '<p class="nt">Chưa có dữ liệu. Hãy ghi nhận chỉ số đầu tiên.</p>'; return }
+        if (!$('#hpc')) box.innerHTML = '<canvas id="hpc"></canvas>';
+        const sets = HT == 'bp' ? [['Huyết áp tối đa', d.map(r => r[1]), '#1d6fe8'], ['Huyết áp tối thiểu', d.map(r => r[2]), '#1fa855']]
+            : HT == 'wt' ? [['Cân nặng (kg)', d.map(r => +r[1]), '#1d6fe8']] : [['BMI', d.map(r => +(r[1] / (S.h * S.h)).toFixed(1)), '#1fa855']];
+        mline('hpc', d.map(r => r[0]), sets, HT == 'bp' ? { suggestedMin: 60, suggestedMax: 140 } : {}, 'right');
+    }
+    PG.home = () => {
+        const l = lastBp(), name = (S.me || {}).name || document.body.dataset.name || 'bạn';
+        const stat = (go_, i, v, lb, c) => `<button type="button" class="hp-stat" data-go="${go_}"><span class="hp-ic ${c}">${ic(i)}</span><span><b>${v}</b><small>${lb}</small></span></button>`;
+        const quick = [['met', 'pulse', 'Ghi nhận chỉ số'], ['visit', 'file', 'Thêm hồ sơ khám'], ['recheck', 'cal', 'Đặt lịch tái khám'], ['med', 'pill', 'Nhắc uống thuốc'], ['file', 'cloud', 'Tải tài liệu (PDF/Ảnh)'], ['rep', 'chart', 'Xem báo cáo']];
+        Promise.resolve().then(hpChart);
+        return `<div class="hp"><header><h2>Trang chủ</h2><p>Tổng quan sức khỏe và các hoạt động của bạn hôm nay.</p></header>
+<section class="hp-hero"><h3>Xin chào, ${esc(name)}! 👋</h3><p>Cùng <b>Health247</b> theo dõi, phân tích và chăm sóc sức khỏe mỗi ngày.</p></section>
+<div class="hp-stats">${stat('rec', 'folder', S.rec.length, 'Hồ sơ bệnh án', '')}${stat('tx', 'steth', S.tx.length, 'Điều trị', 'g')}${stat('rm', 'cal', S.rm.length, 'Nhắc lịch', '')}${stat('met', 'heart', l[1] + '/' + l[2], 'Huyết áp gần nhất', 'g')}</div>
+<section class="hp-cta"><div><h3>Trò chuyện với AI</h3><p>Hỏi đáp sức khỏe, phân tích chỉ số, tư vấn lối sống. Câu trả lời chỉ để tham khảo.</p><button type="button" data-go="chat">${ic('chat')}Bắt đầu trò chuyện</button></div></section>
+<h4>${ic('bolt')} Tính năng nhanh</h4><div class="hp-quick">${quick.map(q => `<button type="button" data-hp="${q[0]}">${ic(q[1])}<span>${q[2]}</span></button>`).join('')}</div>
+<section class="hp-card"><div class="hp-head"><h4>${ic('chart')} Xu hướng sức khỏe</h4><div class="hp-seg">${[['bp', 'Huyết áp'], ['bmi', 'BMI'], ['wt', 'Cân nặng']].map(x => `<button type="button" data-hp="${x[0]}" class="${HT == x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div></div><div class="hp-chart" id="hpbox"></div></section></div>`;
+    };
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('[data-hp]'); if (!b) return; const a = b.dataset.hp;
+        if (a == 'bp' || a == 'bmi' || a == 'wt') { HT = a; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x == b)); return hpChart() }
+        if (a == 'met' || a == 'rep') { MT = a == 'met' ? 0 : 2; return go('met') }
+        if (a == 'visit') { go('tx'); return vForm() }
+        if (a == 'recheck' || a == 'med') { NT_ = a == 'med' ? 'Uống thuốc' : 'Tái khám'; NE = 0; return go('rm') }
+        if (a == 'file') { go('chat'); $('#file').click() }
+    });
 
     let CV = 'chat'; //let cv chat 
     function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }

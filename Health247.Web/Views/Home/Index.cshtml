@@ -71,6 +71,7 @@
             }
     </style>
     <link rel="stylesheet" href="~/css/split.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/home.css?v=@DateTime.Now.Ticks" />
 </head>
 <body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
