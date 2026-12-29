@@ -172,12 +172,57 @@
     }
 
     .hp-hero {
-        padding-right: 24px;
-        background-size: auto 60%, auto
+        padding-right: 180px;
+        background-size: 175px auto, auto
     }
 
     .hp-cta {
-        padding-left: 18px;
-        background: linear-gradient(110deg, #f3f9ff 55%, #d9f3e2)
+        padding-left: 124px;
+        background-size: 100px, auto;
+        background-position: 12px center, center
     }
+}
+/* Robot động: bay, vẫy tay, "Xin chào!" */
+.hp-cta {
+    display: flex;
+    align-items: center;
+    min-height: 188px;
+    padding-left: 178px;
+    background-image: url(../images/home-robot.svg?v=2), linear-gradient(110deg, #f3f9ff 55%, #d9f3e2);
+    background-repeat: no-repeat;
+    background-size: 150px, auto;
+    background-position: 14px center, center
+}
+
+@container (max-width: 640px) {
+    .hp-cta {
+        padding-left: 146px;
+        background-size: 126px, auto;
+        background-position: 10px center, center
+    }
+}
+/* Ảnh bác sĩ theo mẫu */
+.hp-hero {
+    padding-right: 44%;
+    background-image: url(../images/home-hero.png), linear-gradient(100deg, #eef6ff, #e9f8fb);
+    background-position: right bottom, center;
+    background-size: 46% auto, auto
+}
+
+@container (max-width: 640px) {
+    .hp-hero {
+        padding-right: 215px;
+        background-size: 250px auto, auto
+    }
+
+        .hp-hero h3 {
+            font-size: 22px
+        }
+}
+/* Tiêu đề "Trang chủ": Times New Roman, xanh lá y tế */
+#pg .hp header h2 {
+    font-family: "Times New Roman", Times, serif;
+    color: #0f7f55;
+    font-size: 32px;
+    font-weight: 700
 }

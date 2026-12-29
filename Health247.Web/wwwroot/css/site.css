@@ -4167,3 +4167,71 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
 .chat > .ct {
     display: none
 }
+/* Icon thanh bên: mỗi mục một màu */
+.app .side nav .ic {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #fff
+}
+
+.app .side nav a[data-v="home"] .ic {
+    color: #1d6fe8
+}
+/* Trang chủ: xanh dương */
+.app .side nav a[data-v="chat"] .ic {
+    color: #0891b2
+}
+/* Trò chuyện AI: xanh ngọc */
+.app .side nav summary .ic {
+    color: #e5383b
+}
+/* Sức khỏe: đỏ tim */
+.app .side nav a[data-v="rec"] .ic {
+    color: #d97706
+}
+/* Hồ sơ: vàng nâu */
+.app .side nav a[data-v="met"] .ic {
+    color: #16a34a
+}
+/* Chỉ số: xanh lá */
+.app .side nav a[data-v="tx"] .ic {
+    color: #7c3aed
+}
+/* Lịch sử khám: tím */
+.app .side nav a[data-v="rm"] .ic {
+    color: #f97316
+}
+/* Nhắc lịch: cam */
+.app .side nav a#exnav .ic {
+    color: #db2777
+}
+/* Khám phá: hồng */
+.app .side .bot a[data-v="set"] .ic {
+    color: #64748b
+}
+/* Cài đặt: xám */
+.app .side .hi .ic {
+    color: #0891b2
+}
+/* Lịch sử chat */
+/* Thanh bên cuộn được, lịch sử không bị menu ép mất */
+.app .side {
+    overflow-y: auto
+}
+
+    .app .side > * {
+        flex-shrink: 0
+    }
+
+    .app .side .hist {
+        flex: 1 0 auto;
+        overflow: visible
+    }
+
+    .app .side nav a, .app .side nav summary {
+        padding-top: 7px;
+        padding-bottom: 7px
+    }
