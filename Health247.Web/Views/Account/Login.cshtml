@@ -1,6 +1,139 @@
-@{ Layout = "_Auth"; ViewData["T"] = "Đăng nhập Health247"; }
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:light}
+body{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff,#f3faff 60%,#e8f4fd);font-family:Inter,"Segoe UI",sans-serif;color:#031b4e}
+.wave{position:fixed;left:0;bottom:0;width:100%;height:34vh}
+#st{position:relative;flex:none;width:1672px;height:941px}
+.left>*{position:absolute}
+.lg{left:116px;top:35px;width:80px;height:66px}
+.br{left:210px;top:34px}
+.br b{display:block;font-size:35px;font-weight:800;line-height:44px}
+.br i{font-style:normal;color:#14a84b}
+.br span{font-size:20px;color:#33435e}
+.left h2{left:120px;top:173px;font-size:46px;font-weight:800;line-height:58px;white-space:nowrap}
+.left p{left:121px;top:304px;font-size:22.5px;line-height:33px;color:#33435e;white-space:nowrap}
+.hero{left:88px;top:403px;width:630px;height:280px;object-fit:contain;filter:brightness(1.06);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+ul{left:92px;top:712px;display:flex;gap:19px;list-style:none}
+li{width:203px;height:151px;padding-top:18px;border-radius:20px;background:#fff;box-shadow:0 8px 26px #2a6fb414;text-align:center;font-size:19px;font-weight:500;line-height:27px;color:#14264a}
+li svg{display:block;width:50px;height:50px;margin:0 auto 14px;fill:none;stroke:#16b455;stroke-width:3.5}
+li svg.fill{fill:#16b455;stroke:none}
+.card{position:absolute;left:830px;top:57px;width:657px;height:825px;padding:30px 46px 0;background:#fff;border:1.5px solid #d6e8f8;border-radius:24px;box-shadow:0 12px 44px #2a6eb424;text-align:center}
+.av{display:block;position:relative;width:120px;height:120px;margin:0 auto;cursor:pointer}
+#pv{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#dbe9f8}
+#pv svg{fill:#4aa0f5}
+#pv img,#pv svg{width:100%;height:100%;object-fit:cover}
+#pv svg,.wave{stroke:none}
+.av em{position:absolute;right:-4px;bottom:-1px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#0b57d0}
+.av em svg{width:22px;height:22px;stroke:#fff}
+h1{margin-top:10px;font-size:36px;font-weight:800;line-height:46px}
+.sub{margin-top:9px;font-size:19px;line-height:26px;color:#3b4a66}
+.er{height:25px;font-size:15px;line-height:25px;color:#d92d20}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{display:flex;align-items:center;gap:24px;height:59px;padding:0 20px;border:1.5px solid #c9d3e3;border-radius:12px;color:#55627a}
+.f+.f{margin-top:16px}
+.f:focus-within{border-color:#0b57d0;box-shadow:0 0 0 3px #0b57d022}
+.f svg{flex:none;width:28px;height:28px}
+.f input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 19px Inter,"Segoe UI",sans-serif;color:#031b4e}
+.f input::placeholder{color:#55627a}
+button{font-family:inherit;cursor:pointer;background:none;border:0;color:inherit}
+a{color:#0b4fd6}
+.fg{display:block;width:max-content;margin:12px 0 0 auto;font-size:19px;font-weight:700;line-height:26px;text-decoration:none}
+.ag{display:flex;gap:14px;margin-top:12px;padding-left:7px;text-align:left;font-size:18px;line-height:27px;color:#14264a}
+.ag input{flex:none;width:30px;height:30px;margin-top:3px;accent-color:#1565e8}
+.go{display:flex;align-items:center;justify-content:center;gap:20px;width:100%;height:60px;margin-top:26px;border-radius:12px;background:#003b95;color:#fff;font-size:21px;font-weight:700}
+.go:hover{background:#002f7a}
+.go svg{width:28px;height:28px}
+.or{display:flex;align-items:center;gap:26px;height:24px;margin-top:29px;font-size:19px;color:#55627a}
+.or:before,.or:after{content:"";flex:1;height:1.5px;background:#c9d3e3}
+.so{display:flex;gap:25px;margin-top:21px}
+.so button{flex:1;display:flex;align-items:center;justify-content:center;gap:19px;height:58px;border:1.5px solid #c9d3e3;border-radius:12px;font-size:20px;font-weight:700}
+.so button:hover{background:#f4f8ff}
+.so svg{width:30px;height:30px;stroke:none}
+.rg{margin-top:33px;font-size:20px;line-height:28px;color:#3b4a66}
+.rg a{font-weight:700;text-decoration:none}
+dialog{margin:auto;width:min(440px,92vw);padding:24px;border:0;border-radius:16px;line-height:1.6}
+dialog::backdrop{background:#031b4e80}
+dialog button{margin-top:14px;padding:8px 20px;border-radius:8px;background:#003b95;color:#fff}
+@@media(max-width:800px){
+body{display:block;height:auto;min-height:100vh;overflow:auto;padding:16px}
+#st{width:auto;height:auto}
+.left,.wave{display:none}
+.card{position:relative;left:0;top:0;width:100%;max-width:520px;height:auto;margin:auto;padding:24px 20px}
+h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<svg class="wave" viewBox="0 0 1672 321" preserveAspectRatio="none">
+<path fill="#d5f2ee" d="M0 260C250 300 420 321 640 295C900 265 1000 335 1250 275C1450 225 1500 80 1672 0V321H0Z"/>
+<path fill="#cbe6fb" opacity=".8" d="M0 200C140 240 260 321 520 321H1000C1250 340 1420 260 1520 190C1590 140 1630 120 1672 110V321H0Z"/>
+</svg>
+<main id="st">
+<section class="left">
+<svg class="lg" viewBox="0 0 80 66"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#1463e8"/><stop offset=".7" stop-color="#16b455"/></linearGradient></defs><path stroke="url(#g)" stroke-width="8" d="M9 30C3 20 6 6 21 5c9 0 15 5 19 11C44 10 50 5 59 5c15 1 18 15 12 25C64 42 52 51 40 61 30 53 22 47 16 40"/><path stroke="#16b455" stroke-width="4.5" d="M10 35h18l6-10 9 21 6-14 4 5h14"/></svg>
+<div class="br"><b>Health<i>247</i></b><span>Hỗ trợ sức khỏe cá nhân</span></div>
+<h2>Trợ lý sức khỏe AI<br>đồng hành cùng bạn</h2>
+<p>Phân tích – Theo dõi – Tư vấn – Quản lý sức khỏe<br>cá nhân một cách thông minh và an toàn.</p>
+<img class="hero" src="/images/login-hero.png" alt="Trợ lý AI và bác sĩ" onerror="this.onerror=null;this.src='/images/home-hero.png'">
+<ul>
+<li><svg viewBox="0 0 48 48" class="fill"><path d="M4 26h10v18H4zM19 17h10v27H19zM34 6h10v38H34z"/></svg>Phân tích chỉ số<br>sức khỏe</li>
+<li><svg viewBox="0 0 48 48"><path d="M7 9h34v34H7zM7 19h34M15 4v10M33 4v10M16 31l6 6 11-11"/></svg>Nhắc lịch khám<br>&amp; dùng thuốc</li>
+<li><svg viewBox="0 0 48 48"><path d="M24 42S5 31 5 17a10 10 0 0 1 19-5 10 10 0 0 1 19 5c0 14-19 25-19 25zM9 25h9l4-8 5 14 3-6h9"/></svg>Tư vấn, gợi ý<br>chăm sóc sức khỏe</li>
+</ul>
+</section>
+
+<form method="post" class="card">
+@Html.AntiForgeryToken()
 <input type="hidden" name="returnUrl" value="@ViewBag.Ret">
-<input name="email" type="email" placeholder="Email" required autocomplete="username">
-<input name="password" type="password" placeholder="Mật khẩu" required autocomplete="current-password">
-<button class="go">Đăng nhập</button>
-<p class="nt"><a href="/Account/ForgotPassword">Quên mật khẩu?</a> · <a href="/Account/Register">Tạo tài khoản</a></p>
+<label class="av" title="Chọn ảnh (chỉ xem trước)">
+<span id="pv"><svg viewBox="0 0 120 120"><circle cx="60" cy="48" r="19"/><path d="M26 120v-10c0-24 14-37 34-37s34 13 34 37v10z"/></svg></span>
+<em><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg></em>
+<input type="file" id="pf" accept="image/*" hidden>
+</label>
+<h1>Đăng nhập Health247</h1>
+<p class="sub">Truy cập tài khoản để quản lý và chăm sóc sức khỏe</p>
+<p class="er" id="er">@ViewBag.Error</p>
+<div class="f">
+<svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>
+<input name="email" type="email" placeholder="Email hoặc tên đăng nhập" required autocomplete="username">
+</div>
+<div class="f">
+<svg viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+<input id="pw" name="password" type="password" placeholder="Mật khẩu" required autocomplete="current-password">
+<button type="button" id="eye" aria-label="Hiện/ẩn mật khẩu"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+</div>
+<a class="fg" href="/Account/ForgotPassword">Quên mật khẩu?</a>
+<label class="ag">
+<input type="checkbox" checked required>
+<span>Tôi đồng ý với <a href="#" data-d="dk">Điều khoản sử dụng</a> và <a href="#" data-d="cs">Chính sách bảo mật</a><br>của Health247</span>
+</label>
+<button class="go"><svg viewBox="0 0 24 24"><path d="M9 7V4h12v16H9v-3M3 12h12M11 8l4 4-4 4"/></svg>Đăng nhập</button>
+<div class="or">Hoặc đăng nhập với</div>
+<div class="so">
+<button type="button" data-x="Google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.2-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.1.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Google</button>
+<button type="button" data-x="Microsoft"><svg viewBox="0 0 20 20"><path fill="#f25022" d="M0 0h9.5v9.5H0z"/><path fill="#7fba00" d="M10.5 0H20v9.5h-9.5z"/><path fill="#00a4ef" d="M0 10.5h9.5V20H0z"/><path fill="#ffb900" d="M10.5 10.5H20V20h-9.5z"/></svg>Microsoft</button>
+</div>
+<div class="rg">Chưa có tài khoản? <a href="/Account/Register">Đăng ký ngay</a></div>
+</form>
+</main>
+<dialog id="dk"><h3>Điều khoản sử dụng</h3><p>Health247 hỗ trợ theo dõi sức khỏe cá nhân. Thông tin từ AI chỉ để tham khảo, không thay thế bác sĩ. Bạn có trách nhiệm giữ an toàn tài khoản.</p><button onclick="this.parentElement.close()">Đóng</button></dialog>
+<dialog id="cs"><h3>Chính sách bảo mật</h3><p>Dữ liệu được lưu theo tài khoản của bạn. Khi dùng trợ lý AI, câu hỏi và dữ liệu liên quan được gửi tới nhà cung cấp AI để xử lý. Bạn có thể xóa dữ liệu trong mục Cài đặt.</p><button onclick="this.parentElement.close()">Đóng</button></dialog>
+<script>
+const $ = s => document.querySelector(s);
+const fit = () => $('#st').style.zoom = innerWidth > 800 ? Math.min(innerWidth / 1672, innerHeight / 941) : 1;
+addEventListener('resize', fit); fit();
+$('#eye').onclick = () => $('#pw').type = $('#pw').type == 'password' ? 'text' : 'password';
+$('#pf').onchange = e => { const f = e.target.files[0]; if (f) $('#pv').innerHTML = '<img alt="" src="' + URL.createObjectURL(f) + '">'; };
+document.querySelectorAll('[data-d]').forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.d).showModal(); });
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => $('#er').textContent = 'Đăng nhập ' + b.dataset.x + ' chưa được cấu hình.');
+</script>
+</body>
+</html>

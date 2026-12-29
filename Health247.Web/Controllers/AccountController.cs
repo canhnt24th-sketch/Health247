@@ -24,7 +24,13 @@ public class AccountController(UserManager<User> users, SignInManager<User> sign
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password)) { ViewBag.Error = "Vui lòng nhập email và mật khẩu."; return View(); }
         var r = await signIn.PasswordSignInAsync(email, password, true, lockoutOnFailure: true);
         await db.AuditAsync(email, r.Succeeded ? "login" : "login.fail");
-        if (r.Succeeded) return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction("Index", "Home");
+        if (r.Succeeded)
+        {
+            var u = await users.FindByNameAsync(email);
+            if (u != null && returnUrl is null or "/" && await users.IsInRoleAsync(u, "Admin"))
+                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+            return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl!) : RedirectToAction("Index", "Home");
+        }
         ViewBag.Error = r.IsLockedOut ? "Tài khoản đang bị khóa. Hãy thử lại sau hoặc liên hệ quản trị viên." : "Email hoặc mật khẩu không đúng.";
         return View();
     }
