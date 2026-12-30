@@ -1,10 +1,16 @@
+@using Microsoft.EntityFrameworkCore
 @inject Microsoft.AspNetCore.Identity.UserManager<Core.Database.Models.User> Users
+@inject Core.Database.AppDbContext Db
 @{
     var a = ViewContext.RouteData.Values["controller"]?.ToString(); string C(string n) => a == n ? "on" : "";
     var me = await Users.GetUserAsync(User);
     var name = string.IsNullOrWhiteSpace(me?.DisplayName) ? User.Identity?.Name ?? "Admin" : me!.DisplayName!;
     var avatar = me?.AvatarPath;
     var msg = a == "Users" || a == "Settings" ? null : TempData["Msg"] as string;
+    var kind = ViewData["Kind"] as string;
+    // Chấm đỏ trên chuông: có đăng nhập thất bại hoặc lỗi AI trong 24 giờ qua
+    var since = DateTime.UtcNow.AddDays(-1);
+    var alert = await Db.Logs.AnyAsync(l => l.At >= since && (l.Action == "login.fail" || l.Action == "ai.error"));
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -14,7 +20,7 @@
     <title>@ViewData["T"] – Quản trị Health247</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="@Url.Content("~/css/site.css")">
-    <link rel="stylesheet" href="@Url.Content("~/css/admin.css")?v=4">
+    <link rel="stylesheet" href="@Url.Content("~/css/admin.css")?v=5">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
         .uav {
@@ -206,20 +212,28 @@
     </style>
 </head>
 <body class="adm">
-    <svg hidden><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a7 7 0 014 7" /></symbol><symbol id="i-data" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3" /></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h3M7 17h3" /></symbol><symbol id="i-log" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h.01M12 9h4M8 15h.01M12 15h4" /></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 11v6M12 7h.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4" /></symbol><symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6" /></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 10h8" /></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></symbol><symbol id="i-chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l4 2" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></symbol></svg>
+    <svg hidden><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a7 7 0 014 7" /></symbol><symbol id="i-data" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3" /></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h3M7 17h3" /></symbol><symbol id="i-log" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h.01M12 9h4M8 15h.01M12 15h4" /></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 11v6M12 7h.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4" /></symbol><symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6" /></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 10h8" /></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></symbol><symbol id="i-chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 7v5l4 2" /></symbol><symbol id="i-bot" viewBox="0 0 24 24"><path d="M5 9h14v11H5zM12 9V5M10 4h4M9 14h.01M15 14h.01M9 17h6M2 13v3M22 13v3" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></symbol></svg>
     <aside>
         <div class="abrand"><img src="@Url.Content("~/images/health247-logo.png")" alt="Health247"><div><b>Health247 Admin</b><small>Quản trị hệ thống</small></div></div>
         <nav>
             <a class="@C("Dashboard")" href="/Admin"><svg><use href="#i-home" /></svg><span>Dashboard</span></a>
             <a class="@C("Users")" href="/Admin/Users"><svg><use href="#i-users" /></svg><span>Người dùng</span><i>›</i></a>
-            <a class="@C("Data")" href="/Admin/Data"><svg><use href="#i-data" /></svg><span>Dữ liệu &amp; Hoạt động AI</span></a>
-            <a class="@C("Categories")" href="/Admin/Categories"><svg><use href="#i-box" /></svg><span>Danh mục</span><i>›</i></a>
+            <a class="@C("Data")" href="/Admin/Data"><svg><use href="#i-bot" /></svg><span>Dữ liệu &amp; Hoạt động AI</span></a>
+            <a class="@C("Categories")" href="/Admin/Categories"><svg><use href="#i-layers" /></svg><span>Danh mục</span><i class="@(a == "Categories" ? "open" : "")">›</i></a>
+            @if (a == "Categories")
+            {
+                <div class="sub">
+                    <a class="@(kind == "RecordType" ? "cur" : "")" href="/Admin/Categories">Loại hồ sơ bệnh án</a>
+                    <a class="@(kind == "Disease" ? "cur" : "")" href="/Admin/Categories?kind=Disease">Danh mục bệnh</a>
+                    <a class="@(kind == "Drug" ? "cur" : "")" href="/Admin/Categories?kind=Drug">Danh mục thuốc</a>
+                </div>
+            }
             <a class="@C("Logs")" href="/Admin/Logs"><svg><use href="#i-log" /></svg><span>Nhật ký hệ thống</span><i>›</i></a>
             <a class="@C("Settings")" href="/Admin/Settings"><svg><use href="#i-gear" /></svg><span>Cài đặt hệ thống</span><i>›</i></a>
             <a class="@C("_")" href="/"><svg><use href="#i-info" /></svg><span>Về ứng dụng</span></a>
         </nav>
         <svg class="deco" viewBox="0 0 240 100"><path d="M0 70h60l10-15 12 30 14-70 14 65 10-10h120" /></svg>
-        <div class="ver">v@(GetType().Assembly.GetName().Version?.ToString(3))</div>
+        <div class="ver">v@(GetType().Assembly.GetName().Version?.ToString(3)) <svg><use href="#i-info" /></svg></div>
     </aside>
     <div class="wrap">
         <header>
@@ -240,88 +254,92 @@
                 </svg>
             </form>
             <span class="sp"></span>
-            <a class="aib" href="/Admin/Logs" aria-label="Nhật ký"><svg><use href="#i-bell" /></svg></a>
-            <button type="button" class="aib" aria-label="Toàn màn hình" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()"><svg><use href="#i-full" /></svg></button>
-            <details class="dd">
-                <summary>
-                    @if (avatar != null)
-                    {
-                        <img class="uav" src="@avatar" alt="Ảnh đại diện">
-                    }
-                    else
-                    {
-
-                        <em>@char.ToUpper(name[0])</em>
-                    }
-                    <span><b>@name</b><small>Quản trị viên</small></span>▾
-                </summary>
-                <div class="um">
-                    <button type="button" onclick="this.closest('details').open=false;document.getElementById('pf').showModal()">Hồ sơ</button>
-                    <a href="/Account/Logout">Đăng xuất</a>
-                </div>
-            </details>
-        </header>
-        <main>
-            @if (msg != null)
-            {
-                <p class="toast">@msg</p>
+            <a class="aib bell" href="/Admin/Logs" aria-label="Nhật ký"><svg><use href="#i-bell" /></svg>@if (alert) {
+                <b class="dot"></b>
             }
-            @RenderBody()
-        </main>
-    </div>
-    <dialog id="pf">
-        <form id="pfForm" method="post" action="/Account/UpdateProfile" enctype="multipart/form-data">
-            @Html.AntiForgeryToken()
-            <h3>Hồ sơ cá nhân</h3>
-            <div class="pv">
-                <img id="pvImg" src="@avatar" alt="Ảnh đại diện" style="object-fit:cover" hidden="@(avatar == null)">
-                <em id="pvLetter" hidden="@(avatar != null)">@char.ToUpper(name[0])</em>
-            </div>
-            <label>Ảnh đại diện<input id="pfFile" type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
-            <small>JPG, PNG hoặc WebP, tối đa 2 MB.</small>
-            <label>Tên hiển thị<input name="name" value="@me?.DisplayName" maxlength="100" placeholder="Tên hiển thị"></label>
-            <p class="err" id="pfErr"></p>
-            <div class="acts">
-                <button type="button" onclick="document.getElementById('pf').close()">Đóng</button>
+        </a>
+        <button type="button" class="aib" aria-label="Toàn màn hình" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()"><svg><use href="#i-full" /></svg></button>
+        <details class="dd">
+            <summary>
                 @if (avatar != null)
                 {
-                    <button type="button" class="del" id="pfDel">Xóa ảnh</button>
+                    <img class="uav" src="@avatar" alt="Ảnh đại diện">
                 }
-                <button type="submit" class="save">Lưu thay đổi</button>
+                else
+                {
+
+                    <em>@char.ToUpper(name[0])</em>
+                }
+                <span><b>@name</b><small>Quản trị viên</small></span>
+                <svg class="chev"><use href="#i-chev" /></svg>
+            </summary>
+            <div class="um">
+                <button type="button" onclick="this.closest('details').open=false;document.getElementById('pf').showModal()">Hồ sơ</button>
+                <a href="/Account/Logout">Đăng xuất</a>
             </div>
-        </form>
-    </dialog>
-    <script>
-        (function () {
-        var form = document.getElementById('pfForm'), file = document.getElementById('pfFile'),
-        err = document.getElementById('pfErr'), del = document.getElementById('pfDel');
-
-        // Gửi tới chức năng hồ sơ sẵn có, không chuyển khỏi trang quản trị
-        async function send(url) {
-        err.textContent = '';
-        try {
-        var r = await fetch(url, { method: 'POST', body: new FormData(form), redirect: 'manual' });
-        if (r.type === 'opaqueredirect') { location.reload(); return; }
-        err.textContent = 'Không lưu được (lỗi ' + r.status + '). Hãy tải lại trang rồi thử lại.';
-        } catch (e) {
-        err.textContent = 'Không kết nối được máy chủ.';
+        </details>
+    </header>
+    <main>
+        @if (msg != null)
+        {
+            <p class="toast">@msg</p>
         }
-        }
+        @RenderBody()
+    </main>
+</div>
+<dialog id="pf">
+    <form id="pfForm" method="post" action="/Account/UpdateProfile" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <h3>Hồ sơ cá nhân</h3>
+        <div class="pv">
+            <img id="pvImg" src="@avatar" alt="Ảnh đại diện" style="object-fit:cover" hidden="@(avatar == null)">
+            <em id="pvLetter" hidden="@(avatar != null)">@char.ToUpper(name[0])</em>
+        </div>
+        <label>Ảnh đại diện<input id="pfFile" type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+        <small>JPG, PNG hoặc WebP, tối đa 2 MB.</small>
+        <label>Tên hiển thị<input name="name" value="@me?.DisplayName" maxlength="100" placeholder="Tên hiển thị"></label>
+        <p class="err" id="pfErr"></p>
+        <div class="acts">
+            <button type="button" onclick="document.getElementById('pf').close()">Đóng</button>
+            @if (avatar != null)
+            {
+                <button type="button" class="del" id="pfDel">Xóa ảnh</button>
+            }
+            <button type="submit" class="save">Lưu thay đổi</button>
+        </div>
+    </form>
+</dialog>
+<script>
+    (function () {
+    var form = document.getElementById('pfForm'), file = document.getElementById('pfFile'),
+    err = document.getElementById('pfErr'), del = document.getElementById('pfDel');
 
-        form.addEventListener('submit', function (e) { e.preventDefault(); send('/Account/UpdateProfile'); });
-        if (del) del.addEventListener('click', function () { send('/Account/RemoveAvatar'); });
+    // Gửi tới chức năng hồ sơ sẵn có, không chuyển khỏi trang quản trị
+    async function send(url) {
+    err.textContent = '';
+    try {
+    var r = await fetch(url, { method: 'POST', body: new FormData(form), redirect: 'manual' });
+    if (r.type === 'opaqueredirect') { location.reload(); return; }
+    err.textContent = 'Không lưu được (lỗi ' + r.status + '). Hãy tải lại trang rồi thử lại.';
+    } catch (e) {
+    err.textContent = 'Không kết nối được máy chủ.';
+    }
+    }
 
-        file.addEventListener('change', function () {
-        var f = file.files[0];
-        err.textContent = '';
-        if (!f) return;
-        if (f.size > 2000000) { err.textContent = 'Ảnh tối đa 2 MB.'; file.value = ''; return; }
-        var img = document.getElementById('pvImg');
-        img.src = URL.createObjectURL(f);
-        img.hidden = false;
-        document.getElementById('pvLetter').hidden = true;
-        });
-        })();
-    </script>
+    form.addEventListener('submit', function (e) { e.preventDefault(); send('/Account/UpdateProfile'); });
+    if (del) del.addEventListener('click', function () { send('/Account/RemoveAvatar'); });
+
+    file.addEventListener('change', function () {
+    var f = file.files[0];
+    err.textContent = '';
+    if (!f) return;
+    if (f.size > 2000000) { err.textContent = 'Ảnh tối đa 2 MB.'; file.value = ''; return; }
+    var img = document.getElementById('pvImg');
+    img.src = URL.createObjectURL(f);
+    img.hidden = false;
+    document.getElementById('pvLetter').hidden = true;
+    });
+    })();
+</script>
 </body>
 </html>

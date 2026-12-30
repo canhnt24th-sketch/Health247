@@ -1,13 +1,182 @@
 @model List<Category>
-@{ ViewData["T"] = "Danh mục"; }
-<h2>Danh mục loại hồ sơ bệnh án</h2>
-<p class="nt">Danh mục này hiện trong ô "Loại hồ sơ" của form Hồ sơ bệnh án (người dùng tải lại trang để thấy thay đổi).</p>
-<form method="post" action="/Admin/Categories/Add" class="sr">@Html.AntiForgeryToken()<input name="name" placeholder="Tên loại hồ sơ mới" required><button class="go">Thêm</button></form>
-<table class="tbl"><tr><th>Tên</th><th>Trạng thái</th><th></th></tr>
-@foreach (var c in Model)
-{
-    <tr><td>@c.Name</td><td>@(c.Active ? "Đang dùng" : "Đã ẩn")</td>
-    <td><form method="post" action="/Admin/Categories/Act" class="inl">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id">
-    <button name="act" value="toggle">@(c.Active ? "Ẩn" : "Hiện")</button><button name="act" value="del" class="dng">Xóa</button></form></td></tr>
+@{
+    ViewData["T"] = "Danh mục";
+    var kind = (string)ViewBag.Kind;
+    ViewData["Kind"] = kind;
+    var q = (string?)ViewBag.Q;
+    int total = ViewBag.Total, active = ViewBag.On, found = ViewBag.Found, pg = ViewBag.Page, pages = ViewBag.Pages, size = ViewBag.Size;
+    var noun = kind == "Disease" ? "bệnh" : kind == "Drug" ? "thuốc" : "loại hồ sơ";
+    var title = kind == "RecordType" ? "Danh mục loại hồ sơ bệnh án" : "Danh mục " + noun;
+    var listTitle = kind == "RecordType" ? "Danh sách loại hồ sơ bệnh án" : "Danh sách " + noun;
+    var desc = kind == "RecordType"
+        ? "Quản lý các loại hồ sơ bệnh án trong hệ thống (thêm, sửa, xóa, kích hoạt hoặc ẩn)."
+        : $"Quản lý danh mục {noun} trong hệ thống (thêm, sửa, xóa, kích hoạt hoặc ẩn).";
+    var cap = char.ToUpper(noun[0]) + noun.Substring(1);
+    string? k = kind == "RecordType" ? null : kind;
+    string Link(int p) => Url.Action("Index", new { kind = k, q, page = p })!;
+    // Giờ Việt Nam (dữ liệu lưu theo UTC)
+    string Vn(DateTime d) => d.AddHours(7).ToString("dd/MM/yyyy HH:mm");
 }
-</table>
+
+<svg hidden>
+    <symbol id="cg-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></symbol>
+    <symbol id="cg-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z" /></symbol>
+    <symbol id="cg-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></symbol>
+    <symbol id="cg-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="cg-go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+    <symbol id="cg-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></symbol>
+    <symbol id="cg-search" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5" /></symbol>
+    <symbol id="cg-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8" /></symbol>
+    <symbol id="cg-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21S3 15 3 8.5A4.7 4.7 0 0112 6a4.7 4.7 0 019 2.500C21 15 12 21 12 21z" /><path stroke="#fff" d="M4 12h5l2-3 2 6 2-3h5" /></symbol>
+    <symbol id="cg-pill" viewBox="0 0 24 24"><path d="M10.500 20.500a4.950 4.950 0 01-7-7l10-10a4.950 4.950 0 017 7zM8.500 8.500l7 7" /></symbol>
+    <symbol id="cg-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.500 13.500h5" /></symbol>
+    <symbol id="cg-edit" viewBox="0 0 24 24"><path d="M11 4H4v16h16v-7M18 3l3 3-9 9H9v-3z" /></symbol>
+    <symbol id="cg-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z" /></symbol>
+    <symbol id="cg-eye-off" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6zM4 4l16 16" /></symbol>
+    <symbol id="cg-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" /></symbol>
+</svg>
+
+<div class="cg-head">
+    <svg class="cg-ico"><use href="#cg-layers" /></svg>
+    <div>
+        <h2>@title</h2>
+        <p>@desc</p>
+    </div>
+    <svg class="cg-art" viewBox="0 0 400 130" aria-hidden="true">
+        <path stroke="none" fill="#d3f1de" d="M0 130C90 70 170 105 250 80S360 40 400 20V130Z" />
+        <g stroke="none" fill="#8fdcaa">
+            <path d="M175 98c-30 0-42-22-38-40 24 2 40 16 38 40zM160 55c-14-8-16-24-8-32 12 8 16 20 8 32z" />
+            <path d="M305 98c28 0 40-20 36-36-22 2-38 14-36 36zM318 50c-8-12-2-26 10-28 4 14 0 24-10 28z" />
+        </g>
+        <path stroke="#1f9d78" stroke-width="7" fill="none" d="M218 36V22h42v14" />
+        <rect stroke="none" fill="#27ab86" x="192" y="34" width="94" height="78" rx="10" />
+        <path stroke="none" fill="#fff" d="M232 55h14v13h13v14h-13v13h-14V82h-13V68h13z" />
+    </svg>
+</div>
+
+<div class="cg-stats">
+    <div class="cg-card"><span class="cg-dot green"><svg><use href="#cg-layers" /></svg></span><div><span>Tổng @noun</span><b>@total</b></div></div>
+    <div class="cg-card"><span class="cg-dot green"><svg><use href="#cg-play" /></svg></span><div><span>Đang sử dụng</span><b>@active</b></div></div>
+    <div class="cg-card"><span class="cg-dot orange"><svg><use href="#cg-pause" /></svg></span><div><span>Tạm ẩn</span><b>@(total - active)</b></div></div>
+    <button type="button" class="cg-card cg-new" data-add>
+        <span class="cg-dot blue"><svg><use href="#cg-plus" /></svg></span>
+        <span class="cg-txt"><strong>Thêm mới</strong><small>Tạo @noun nhanh</small></span>
+        <svg class="cg-arrow"><use href="#cg-go" /></svg>
+    </button>
+</div>
+
+<section class="cg-panel">
+    <div class="cg-bar">
+        <span class="cg-badge"><svg><use href="#cg-list" /></svg></span>
+        <h3>@listTitle</h3>
+        <form method="get" action="/Admin/Categories" class="cg-search" role="search">
+            @if (k != null)
+            {
+                <input type="hidden" name="kind" value="@k">
+            }
+            <svg><use href="#cg-search" /></svg>
+            <input type="search" name="q" value="@q" placeholder="Tìm theo tên @noun..." aria-label="Tìm theo tên">
+        </form>
+        <button type="button" class="cg-add" data-add><svg><use href="#cg-plus" /></svg>Thêm @noun</button>
+    </div>
+
+    <div class="cg-scroll">
+        <table class="cg-tbl">
+            <thead><tr><th>#</th><th>Tên @noun</th><th>Trạng thái</th><th>Ngày tạo</th><th>Cập nhật cuối</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var c = Model[i];
+                    var (icon, color) = kind == "Disease" ? ("cg-heart", "red") : kind == "Drug" ? ("cg-pill", "green") : c.Name switch
+                    {
+                        "Xét nghiệm" => ("cg-flask", "blue"),
+                        "Chẩn đoán" => ("cg-heart", "red"),
+                        "Đơn thuốc" => ("cg-pill", "green"),
+                        _ => ("cg-folder", "purple")
+                    };
+                    <tr>
+                        <td>@((pg - 1) * size + i + 1)</td>
+                        <td><span class="cg-name"><span class="cg-type @color"><svg><use href="#@icon" /></svg></span>@c.Name</span></td>
+                        <td><span class="cg-state @(c.Active ? "" : "off")">@(c.Active ? "Đang dùng" : "Đã ẩn")</span></td>
+                        <td>@Vn(c.CreatedAt)</td>
+                        <td>@Vn(c.UpdatedAt)</td>
+                        <td>
+                            <div class="cg-acts">
+                                <button type="button" class="blue" data-edit="@c.Id" data-name="@c.Name" title="Sửa" aria-label="Sửa"><svg><use href="#cg-edit" /></svg></button>
+                                <form method="post" action="/Admin/Categories/Act">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id">
+                                    <button name="act" value="toggle" class="gray" title="@(c.Active ? "Ẩn" : "Hiện")" aria-label="@(c.Active ? "Ẩn" : "Hiện")"><svg><use href="#@(c.Active ? "cg-eye-off" : "cg-eye")" /></svg></button>
+                                </form>
+                                <form method="post" action="/Admin/Categories/Act" data-del="@c.Name">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id">
+                                    <button name="act" value="del" class="red" title="Xóa" aria-label="Xóa"><svg><use href="#cg-trash" /></svg></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="cg-empty">@(string.IsNullOrEmpty(q) ? "Chưa có mục nào." : "Không tìm thấy kết quả phù hợp.")</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="cg-foot">
+        <span>Hiển thị @(found == 0 ? 0 : (pg - 1) * size + 1) – @((pg - 1) * size + Model.Count) trên tổng @found bản ghi</span>
+        <nav aria-label="Phân trang">
+            <a href="@Link(1)" class="@(pg == 1 ? "no" : "")" aria-label="Trang đầu">«</a>
+            <a href="@Link(Math.Max(1, pg - 1))" class="@(pg == 1 ? "no" : "")" aria-label="Trang trước">‹</a>
+            @for (var p = Math.Max(1, pg - 2); p <= Math.Min(pages, pg + 2); p++)
+            {
+                <a href="@Link(p)" class="@(p == pg ? "cur" : "")">@p</a>
+            }
+            <a href="@Link(Math.Min(pages, pg + 1))" class="@(pg == pages ? "no" : "")" aria-label="Trang sau">›</a>
+            <a href="@Link(pages)" class="@(pg == pages ? "no" : "")" aria-label="Trang cuối">»</a>
+        </nav>
+    </div>
+</section>
+
+@if (kind == "RecordType")
+{
+    <p class="nt cg-note">Danh mục này hiện trong ô "Loại hồ sơ" của form Hồ sơ bệnh án (người dùng tải lại trang để thấy thay đổi).</p>
+}
+
+<dialog id="cgAdd" class="cg-dlg">
+    <form method="post" action="/Admin/Categories/Add">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="kind" value="@kind">
+        <h3>Thêm @noun</h3>
+        <label>@cap mới<input name="name" placeholder="Tên @noun mới" maxlength="100" required></label>
+        <div><button type="button" data-close>Đóng</button><button class="ok">Thêm</button></div>
+    </form>
+</dialog>
+
+<dialog id="cgEdit" class="cg-dlg">
+    <form method="post" action="/Admin/Categories/Edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id">
+        <h3>Sửa @noun</h3>
+        <label>Tên @noun<input name="name" maxlength="100" required></label>
+        <div><button type="button" data-close>Đóng</button><button class="ok">Lưu</button></div>
+    </form>
+</dialog>
+
+<script>
+    (function () {
+        var add = document.getElementById('cgAdd'), edit = document.getElementById('cgEdit');
+        document.querySelectorAll('[data-add]').forEach(function (b) { b.onclick = function () { add.showModal(); }; });
+        document.querySelectorAll('[data-edit]').forEach(function (b) {
+            b.onclick = function () {
+                edit.querySelector('[name=id]').value = b.dataset.edit;
+                edit.querySelector('[name=name]').value = b.dataset.name;
+                edit.showModal();
+            };
+        });
+        document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
+        document.querySelectorAll('[data-del]').forEach(function (f) {
+            f.addEventListener('submit', function (e) { if (!confirm('Xóa "' + f.dataset.del + '"?')) e.preventDefault(); });
+        });
+    })();
+</script> 

@@ -4235,3 +4235,118 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
         padding-top: 7px;
         padding-bottom: 7px
     }
+/* ===== Ô "Loại hồ sơ" có biểu tượng ===== */
+.fm select.lh-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lh-box {
+    position: relative;
+}
+
+    .lh-box svg {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.lh-ico, .lh-arrow, .lh-check {
+    display: flex;
+}
+
+.lh-txt {
+    flex: 1;
+    text-align: left;
+}
+
+.lh-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 16px;
+    border: 1.5px solid #3b8ce8;
+    border-radius: 12px;
+    background: var(--c);
+    color: var(--t);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+    .lh-btn:focus-visible {
+        box-shadow: 0 0 0 3px #3b8ce840;
+    }
+
+.lh-list {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 320px;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--b);
+    border-radius: 14px;
+    background: var(--c);
+    box-shadow: 0 14px 32px #0f1b3d2e;
+}
+
+.lh-opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    margin-top: 3px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    color: var(--t);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+    .lh-opt:first-child {
+        margin-top: 0;
+    }
+
+    .lh-opt + .lh-opt::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: -2px;
+        height: 1px;
+        background: var(--b);
+    }
+
+    .lh-opt:hover, .lh-opt:focus-visible {
+        background: #3b8ce824;
+    }
+
+    .lh-opt[aria-selected="true"] {
+        background: #0473ce;
+        color: #fff;
+    }
+
+        .lh-opt[aria-selected="true"] .lh-ico {
+            color: #fff !important;
+        }
+
+.lh-check {
+    visibility: hidden;
+}
+
+.lh-opt[aria-selected="true"] .lh-check {
+    visibility: visible;
+}

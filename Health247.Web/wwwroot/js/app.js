@@ -817,4 +817,100 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     $('#pg').addEventListener('click', e => { const b = e.target; if (b.id != 'rst') return; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Bấm lần nữa để xác nhận xóa'; return } (AUTH ? fetch('/api/state', { method: 'DELETE' }) : Promise.resolve()).then(() => location.reload()) });
     $('#pg').addEventListener('click', e => { if (e.target.closest('#lo')) toast('Bản demo: chưa có đăng nhập thật') });
     (async () => { if (AUTH) { try { const r = await fetch('/api/state'), d = r.ok ? await r.json() : null; if (d && d.C && d.C.length) { C = d.C; Object.assign(S, d.S); nid = d.nid || nid; X = d.X || {}; xid = d.xid || 0; cur = C[0].id } else if (r.ok) { S.bp = []; S.bmi = []; S.lab = []; S.adv = []; C = []; newChat(); cur = C[0].id } } catch (e) { } } th(); hist(); title(); draw(); tab(0) })();
+    /* ===== BỔ SUNG: điểm tổng quan chạy theo chỉ số ===== */
+    const v0Cu = V[0], v1Cu = V[1], goCu = go, lineCu = line;
+    V[0] = () => {
+        const sc = mscore(mcur()), v = sc.v || 0;   // chưa có chỉ số thì 0
+        return v0Cu()
+            .replace('<b>76</b>/100', `<b>${v}</b>/100`)
+            .replace('<em>Khá</em>', `<em>${sc.l}</em>`)
+            .replace('stroke-dasharray="248 327"', `stroke-dasharray="${(v / 100 * 326.7).toFixed(1)} 327" opacity="${v ? 1 : 0}"`);
+    };
+    // Chưa nhập cân nặng: chiều cao cũng là 0, không lấy số mẫu 1,7 m
+    V[1] = () => S.bmi.length ? v1Cu() : v1Cu().replace('<small>Chiều cao</small><b>1,7</b>', '<small>Chiều cao</small><b>0</b>');
+    go = v => {
+        goCu(v);
+        if (S.bmi.length || S.h != 1.7) return;
+        document.querySelectorAll('#pg input[name=cm]').forEach(e => e.value = '');
+        const h = document.querySelector('#pg .pfs .card:nth-child(2) b'); if (h) h.textContent = '0';
+    };
+    // Chú thích biểu đồ nằm dưới để không bị cắt chữ
+    line = (id, ...r) => { lineCu(id, ...r); const c = ch[id]; if (c) { c.options.plugins.legend.position = 'bottom'; c.update(); } };
+    if (!AUTH) tab();
+})();
+/* ===== Ô "Loại hồ sơ" có biểu tượng =====
+   Chỉ đổi phần nhìn: <select> cũ vẫn giữ giá trị và gửi form như trước */
+(() => {
+    const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const ICONS = {
+        'Xét nghiệm': ['#1b7fe0', svg('<path fill="currentColor" stroke="none" d="M7.5 14h9l2.6 5.2a1 1 0 0 1-.9 1.500H5.800a1 1 0 0 1-.9-1.500z"/><path d="M8 3h8M9.5 3v6L4.600 18.800A1.500 1.500 0 0 0 6 21h12a1.500 1.500 0 0 0 1.400-2.200L14.500 9V3"/>')],
+        'Chẩn đoán': ['#e5484d', svg('<path d="M12 20s-8.5-5-8.5-11A4.6 4.6 0 0 1 12 6.500 4.6 4.6 0 0 1 20.500 9c0 6-8.500 11-8.500 11z"/><path d="M3.500 12H8l2-3 3 6 2-3h5.500"/>')],
+        'Đơn thuốc': ['#10a971', svg('<path d="M10 20a4.600 4.600 0 0 1-6-6l10-10a4.600 4.600 0 0 1 6 6z"/><path fill="currentColor" d="M9 9l6 6-5 5a4.600 4.600 0 0 1-6-6z"/>')]
+    };
+    const OTHER = ['#7375f5', svg('<path fill="currentColor" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>')];
+
+    const make = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; };
+    const icon = name => { const [color, pic] = ICONS[name] || OTHER, e = make('span', 'lh-ico', pic); e.style.color = color; return e; };
+    const text = t => { const e = make('span', 'lh-txt'); e.textContent = t; return e; };
+
+    const close = box => { box.lastChild.hidden = true; box.firstChild.setAttribute('aria-expanded', 'false'); };
+
+    function dress(sel) {
+        if (sel.dataset.lh) return;
+        sel.dataset.lh = '1';
+        sel.classList.add('lh-native');
+        sel.tabIndex = -1;
+
+        const box = make('div', 'lh-box'), btn = make('button', 'lh-btn'), list = make('div', 'lh-list');
+        btn.type = 'button';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        list.setAttribute('role', 'listbox');
+        box.append(btn, list);
+        close(box);
+        sel.after(box);
+
+        const show = () => {
+            btn.replaceChildren(icon(sel.value), text(sel.value), make('span', 'lh-arrow', svg('<path d="M6 9l6 6 6-6"/>')));
+            [...list.children].forEach(o => o.setAttribute('aria-selected', o.dataset.v === sel.value));
+        };
+
+        [...sel.options].forEach(op => {
+            const o = make('button', 'lh-opt');
+            o.type = 'button';
+            o.setAttribute('role', 'option');
+            o.dataset.v = op.value;
+            o.append(icon(op.value), text(op.text), make('span', 'lh-check', svg('<path d="M5 12l5 5 9-10"/>')));
+            o.onclick = () => {
+                sel.value = op.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+                show(); close(box); btn.focus();
+            };
+            list.append(o);
+        });
+
+        btn.onclick = () => {
+            const open = list.hidden;
+            list.hidden = !open;
+            btn.setAttribute('aria-expanded', open);
+            if (open) list.querySelector('[aria-selected="true"]')?.focus();
+        };
+        list.onclick = e => e.preventDefault();
+        box.onkeydown = e => {
+            if (e.key === 'Escape') { close(box); btn.focus(); }
+            if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !list.hidden) {
+                e.preventDefault();
+                const all = [...list.children], i = all.indexOf(document.activeElement);
+                all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus();
+            }
+        };
+        sel.form?.addEventListener('reset', () => setTimeout(show));
+        show();
+    }
+
+    // Bấm ra ngoài thì đóng danh sách
+    document.addEventListener('click', e => document.querySelectorAll('.lh-box').forEach(b => { if (!b.contains(e.target)) close(b); }));
+    // Trang được vẽ lại bằng JS nên theo dõi để gắn lại
+    const scan = () => document.querySelectorAll('form[data-k="rec"] select[name="type"]').forEach(dress);
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+    scan();
 })();
