@@ -1,0 +1,630 @@
+﻿/* Chủ đề quản trị + trang Cài đặt. Chỉ áp dụng cho body.adm */
+body.adm {
+    --side: #09234d;
+    --sidebg: linear-gradient(180deg,var(--side),color-mix(in srgb,var(--side),#000 35%))
+}
+
+    body.adm.bg-gradient {
+        --sidebg: linear-gradient(165deg,color-mix(in srgb,var(--side),#00c2d1 45%),var(--side) 75%)
+    }
+
+    body.adm.bg-plain {
+        --sidebg: var(--side)
+    }
+
+    body.adm.bg-image {
+        --sidebg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 65Q30 45 60 65T100 55V100H0z' fill='%23fff' opacity='.12'/%3E%3Cpath d='M0 80Q40 65 70 85T100 75V100H0z' fill='%23fff' opacity='.16'/%3E%3C/svg%3E") center/100% 100%,linear-gradient(180deg,color-mix(in srgb,var(--side),#fff 18%),var(--side))
+    }
+
+    body.adm aside {
+        background: var(--sidebg)
+    }
+
+.abrand > div {
+    flex: 1
+}
+
+.adm .collapse {
+    border: 0;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    background: #ffffff14;
+    color: #fff;
+    cursor: pointer
+}
+
+@media(min-width:901px) {
+    body.adm.mini:not(.nav) {
+        grid-template-columns: 78px minmax(0,1fr)
+    }
+
+    body.adm.mini aside {
+        padding: 15px 8px !important
+    }
+
+    .adm.mini aside :is(nav span,nav i,nav .sub,.abrand div,.abrand img,.deco,.ver) {
+        display: none
+    }
+
+    .adm.mini aside nav a {
+        justify-content: center
+    }
+
+    .adm.mini .abrand {
+        flex-direction: column
+    }
+
+    .adm.mini .collapse {
+        margin: auto;
+        transform: rotate(180deg)
+    }
+}
+
+body.adm.sq :is(.abox,.card,.cg-card,.cg-panel,aside,aside a,main button,main input,main .btn,.opt span,.st-tabs) {
+    border-radius: 3px !important
+}
+
+body.adm.anim main {
+    animation: stfade .35s ease
+}
+
+@keyframes stfade {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+}
+/* Chế độ tối */
+body.adm.dark {
+    --bg: #0b1220;
+    --c: #131c2e;
+    --t: #e6ecf8;
+    --m: #94a3c0;
+    --b: #26334d;
+    --gl: #1b2840;
+    color-scheme: dark
+}
+
+    body.adm.dark :is(header,.abox,.card,.cg-card,.cg-panel,.cg-dlg,#pf,.dd>div,.dh-clock,.dh-search,.range summary,.hs,.lg-sr label,.tbl,.st-tabs) {
+        background: var(--c);
+        color: var(--t);
+        border-color: var(--b)
+    }
+
+    body.adm.dark :is(.cg-tbl th,.dt-tbl th) {
+        background: #1d2b47 !important
+    }
+
+    body.adm.dark :is(.cg-tbl td,.dt-tbl td) {
+        background: transparent !important
+    }
+/* Trang Cài đặt */
+.st-head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px
+}
+
+.adm .st-head > svg {
+    width: 44px;
+    height: 44px;
+    color: #1f9d3c
+}
+
+.st-head p, .cfg p {
+    color: var(--m)
+}
+
+.st-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    margin-bottom: 14px
+}
+
+    .st-tabs a {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 14px;
+        white-space: nowrap;
+        color: var(--t);
+        font-weight: 700;
+        text-decoration: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 10px
+    }
+
+        .st-tabs a.on {
+            background: #23a83a1f;
+            border-bottom-color: #23a83a
+        }
+
+.st-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.6fr) minmax(0,1fr);
+    gap: 14px;
+    align-items: start
+}
+
+.st-col {
+    display: grid;
+    gap: 14px;
+    min-width: 0
+}
+
+.cfg h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 12px
+}
+
+    .cfg h3 svg {
+        color: #1f9d3c
+    }
+
+.cfg [data-for] {
+    display: none
+}
+
+.cfg[data-tab=general] [data-for~=general], .cfg[data-tab=appearance] [data-for~=appearance], .cfg[data-tab=security] [data-for~=security], .cfg[data-tab=noti] [data-for~=noti], .cfg[data-tab=backup] [data-for~=backup] {
+    display: block
+}
+
+.cfg .chk {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px
+}
+
+    .cfg .chk input {
+        width: 19px;
+        height: 19px;
+        accent-color: #23a83a
+    }
+
+.cfg section > b {
+    display: block;
+    margin: 12px 0 7px
+}
+
+.opts {
+    display: grid;
+    gap: 12px
+}
+
+    .opts.three {
+        grid-template-columns: repeat(3,1fr)
+    }
+
+    .opts.four {
+        grid-template-columns: repeat(4,1fr)
+    }
+
+    .opts.two-o {
+        grid-template-columns: 1fr 1fr
+    }
+
+.cfg .opt {
+    position: relative;
+    cursor: pointer
+}
+
+    .cfg .opt input, .cfg #cRadio {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0
+    }
+
+.opt span {
+    display: block;
+    padding: 10px;
+    text-align: center;
+    border: 1.5px solid var(--b);
+    border-radius: 10px;
+    font-weight: 600
+}
+
+.opt input:checked + span {
+    border-color: #23a83a;
+    box-shadow: 0 0 0 1px #23a83a
+}
+
+    .opt input:checked + span::after {
+        content: "✓";
+        position: absolute;
+        top: -7px;
+        right: -5px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #23a83a;
+        color: #fff;
+        font-size: 12px;
+        line-height: 18px
+    }
+
+.opt input:focus-visible + span {
+    outline: 2px solid #1769e8;
+    outline-offset: 2px
+}
+
+.cfg-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center
+}
+
+    .cfg-dots .opt span {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 2px solid #fff;
+        border-radius: 50%
+    }
+
+.custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600
+}
+
+    .custom input[type=color] {
+        width: 34px;
+        height: 30px;
+        border: 0;
+        background: none;
+        padding: 0
+    }
+
+.sw {
+    display: block;
+    height: 36px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+    background: var(--side)
+}
+
+.sw-default {
+    background: linear-gradient(180deg,var(--side),#000a)
+}
+
+.sw-gradient {
+    background: linear-gradient(120deg,var(--side),#00b4d0)
+}
+
+.sw-image {
+    background: radial-gradient(120% 80% at 30% 110%,#ffffff60 50%,#0000 52%),var(--side)
+}
+
+.sw-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--b)
+}
+
+.cfg input.tg {
+    appearance: none;
+    flex: none;
+    width: 46px;
+    height: 25px;
+    border-radius: 20px;
+    background: #b9c2d3;
+    position: relative;
+    cursor: pointer
+}
+
+.tg::after {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: .2s
+}
+
+.tg:checked {
+    background: #23a83a !important
+}
+
+    .tg:checked::after {
+        left: 24px
+    }
+
+.pvw {
+    display: flex;
+    height: 200px;
+    border: 1px solid var(--b);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 10px
+}
+
+.pv-side {
+    width: 34%;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #fff;
+    background: var(--sidebg)
+}
+
+.adm.mini .pv-side {
+    width: 14%
+}
+
+    .adm.mini .pv-side > * {
+        font-size: 0;
+        height: 9px;
+        background: #ffffff55;
+        border-radius: 3px
+    }
+
+.pv-side .on {
+    background: #23a83a;
+    padding: 4px;
+    border-radius: 5px
+}
+
+.pv-main {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--bg)
+}
+
+    .pv-main i {
+        display: block;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--c);
+        border: 1px solid var(--b)
+    }
+
+    .pv-main > div {
+        display: flex;
+        gap: 7px
+    }
+
+        .pv-main > div i {
+            flex: 1;
+            height: 38px
+        }
+
+    .pv-main i.big {
+        flex: 1;
+        height: auto
+    }
+
+.st-save {
+    grid-column: 1/-1;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.adm main .cfg :is(.save,.btn), .adm .cfg a.save {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--b);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    background: var(--c);
+    color: var(--t)
+}
+
+.adm main .cfg .save, .adm .cfg a.save {
+    background: #1f8f3a;
+    border-color: #1f8f3a;
+    color: #fff
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-bottom: 12px
+}
+
+    .stats div {
+        padding: 12px;
+        border: 1px solid var(--b);
+        border-radius: 10px;
+        text-align: center
+    }
+
+    .stats strong {
+        display: block;
+        font-size: 26px
+    }
+
+.cfg .cfg-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--b);
+    color: var(--t)
+}
+
+    .cfg .cfg-row + .btn {
+        margin-top: 12px
+    }
+
+@media(max-width:1100px) {
+    .st-grid {
+        grid-template-columns: minmax(0,1fr)
+    }
+}
+
+@media(max-width:600px) {
+    .opts.three, .opts.four, .opts.two-o, .stats {
+        grid-template-columns: 1fr 1fr
+    }
+}
+/* Sidebar gọn để không phải cuộn */
+body.adm aside .abrand b {
+    white-space: nowrap;
+    font-size: 15px !important
+}
+
+.adm .collapse {
+    width: 24px;
+    height: 24px;
+    flex: none
+}
+
+body.adm aside:has(nav .sub:not([hidden])) .deco {
+    display: none
+}
+
+body.adm aside:has(nav .sub:not([hidden])) .ver {
+    margin-top: auto
+}
+
+/* Mỗi tab một nội dung riêng */
+.cfg:is([data-tab=security],[data-tab=backup]) #stForm, .cfg:not([data-tab=security],[data-tab=backup]) .cfg-ext {
+    display: none
+}
+
+.cfg:not([data-tab=appearance]) #stForm [name=reset] {
+    display: none
+}
+
+.cfg .stats.two-s {
+    grid-template-columns: 1fr 1fr
+}
+
+.cfg .cfg-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0
+}
+
+.cfg section .cfg-row small {
+    color: var(--m)
+}
+
+.cfg section > p {
+    margin: 8px 0
+}
+
+.perm {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px
+}
+
+    .perm th, .perm td {
+        padding: 8px;
+        border-bottom: 1px solid var(--b);
+        text-align: center
+    }
+
+    .perm :is(th,td):first-child {
+        text-align: left
+    }
+
+.cfg input.drop {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1.5px dashed var(--b);
+    border-radius: 10px
+}
+
+.cfg section form:not(.cfg-row) {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center
+}
+
+.cfg section > .save, .cfg section > .btn {
+    margin-top: 8px
+}
+
+body.adm aside nav .sub[hidden] {
+    display: none
+}
+/* Tô màu các ô thống kê */
+.cfg .stats div {
+    --o: #1769e8;
+    background: color-mix(in srgb,var(--o) 13%,transparent);
+    border-color: color-mix(in srgb,var(--o) 45%,transparent)
+}
+
+    .cfg .stats div:nth-child(2) {
+        --o: #16a34a
+    }
+
+    .cfg .stats div:nth-child(3) {
+        --o: #8b3cf0
+    }
+
+.cfg .stats strong {
+    color: var(--o)
+}
+
+body.adm.dark .cfg .stats strong {
+    color: color-mix(in srgb,var(--o),#fff 45%)
+}
+/* Trang Phân quyền */
+.pm-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 14px;
+    margin-bottom: 14px
+}
+
+    .pm-charts > section {
+        min-width: 0
+    }
+
+.pm-cv {
+    position: relative;
+    height: 230px
+}
+
+@media(max-width:1100px) {
+    .pm-charts {
+        grid-template-columns: 1fr 1fr
+    }
+
+        .pm-charts > section:last-child {
+            grid-column: 1/-1
+        }
+}
+
+@media(max-width:600px) {
+    .pm-charts {
+        grid-template-columns: 1fr
+    }
+}

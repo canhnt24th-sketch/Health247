@@ -1,7 +1,185 @@
-@{ ViewData["T"] = "Cài đặt hệ thống"; }
-<h2>Cài đặt hệ thống</h2>
-@if (TempData["Msg"] != null) { <p class="nt">@TempData["Msg"]</p> }
-<form method="post" class="card">@Html.AntiForgeryToken()
-<p><label><input type="checkbox" name="reg" value="true" @((bool)ViewBag.Reg ? "checked" : "")> Cho phép đăng ký tài khoản mới</label></p>
-<p><label><input type="checkbox" name="ai" value="true" @((bool)ViewBag.Ai ? "checked" : "")> Bật trợ lý AI</label></p>
-<button class="go">Lưu cài đặt</button></form>
+@model Dictionary<string, string>
+@{
+    ViewData["T"] = "Cài đặt hệ thống";
+    var tab = (string)ViewData["Tab"]!;
+    string V(string k, string d) => Model.TryGetValue(k, out var v) ? v : d;
+    string On(string k, string d = "1") => V(k, d) == "1" ? "checked" : null!;
+    string Is(string k, string d, string v) => V(k, d).Equals(v, StringComparison.OrdinalIgnoreCase) ? "checked" : null!;
+    var color = V("UI.Color", "#09234d");
+    var colors = new[] { ("#09234d", "#0b4a9a"), ("#0b5d33", "#159a3c"), ("#3b1a7a", "#6b2fe0"), ("#7a1620", "#e03a3e"), ("#7a4a08", "#ea9a14"), ("#07545c", "#0fb0b8"), ("#1e3a8a", "#3f6be0"), ("#7a1850", "#e6458f") };
+}
+<svg hidden>
+    <symbol id="s-pal" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c2 0 2-1.500 1.500-2.500s0-2 1.500-2h3a3 3 0 003-3C21 7 17 3 12 3zM7.500 11h.01M10 7.500h.01M15 7.500h.01" /></symbol>
+    <symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" /></symbol>
+    <symbol id="s-db" viewBox="0 0 24 24"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" /></symbol>
+    <symbol id="s-screen" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 21h8M12 16v5" /></symbol>
+</svg>
+<div class="cfg" data-tab="@tab">
+    <div class="st-head">
+        <svg><use href="#i-gear" /></svg>
+        <div><h2>Cài đặt hệ thống</h2><p>Quản lý cấu hình chung, cá nhân hóa giao diện và các tùy chọn hệ thống.</p></div>
+    </div>
+    <div class="st-tabs">
+        @foreach (var (key, icon, text) in new[] { ("general", "i-gear", "Cài đặt chung"), ("appearance", "s-pal", "Cá nhân hóa giao diện"), ("noti", "i-bell", "Thông báo"), ("backup", "s-db", "Sao lưu & Khôi phục") })
+        {
+            <a data-go="@key" class="@(tab == key ? "on" : "")" href="/Admin/Settings?tab=@key"><svg><use href="#@icon" /></svg>@text</a>
+        }
+    </div>
+    @if (TempData["Msg"] != null)
+    {
+        <p class="toast">@TempData["Msg"]</p>
+    }
+    <form method="post" id="stForm" class="st-grid">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="tab" value="@tab">
+        <div class="st-col">
+            <section class="abox" data-for="general">
+                <h3><svg><use href="#i-gear" /></svg>Cấu hình hệ thống</h3>
+                <label class="chk"><input type="checkbox" name="reg" value="true" checked="@On("AllowRegistration")"> Cho phép đăng ký tài khoản mới</label>
+                <label class="chk"><input type="checkbox" name="ai" value="true" checked="@On("AIEnabled")"> Bật trợ lý AI</label>
+                <p>Tắt đăng ký sẽ chặn tạo tài khoản mới. Tắt trợ lý AI sẽ tạm ngưng chat với mọi người dùng.</p>
+            </section>
+            <section class="abox" data-for="appearance">
+                <h3><svg><use href="#s-pal" /></svg>Cá nhân hóa giao diện</h3>
+                <b>Chế độ hiển thị</b>
+                <div class="opts three">
+                    <label class="opt"><input type="radio" name="mode" value="light" checked="@Is("UI.Mode", "light", "light")"><span>☀ Sáng</span></label>
+                    <label class="opt"><input type="radio" name="mode" value="dark" checked="@Is("UI.Mode", "light", "dark")"><span>☾ Tối</span></label>
+                    <label class="opt"><input type="radio" name="mode" value="auto" checked="@Is("UI.Mode", "light", "auto")"><span>🖵 Tự động</span></label>
+                </div>
+                <b>Màu chủ đạo thanh menu</b>
+                <div class="cfg-dots">
+                    @foreach (var (value, show) in colors)
+                    {
+                        <label class="opt"><input type="radio" name="color" value="@value" checked="@Is("UI.Color", "#09234d", value)"><span style="background:@show"></span></label>
+                    }
+                    <label class="custom">
+                        <input type="radio" name="color" id="cRadio" value="@color" checked="@(colors.Any(c => c.Item1 == color) ? null : "checked")">
+                        <input type="color" id="cPick" value="@color"> Tùy chỉnh
+                    </label>
+                </div>
+                <b>Kiểu nền thanh menu</b>
+                <div class="opts four">
+                    @foreach (var (value, text) in new[] { ("default", "Mặc định"), ("gradient", "Gradient"), ("plain", "Trơn"), ("image", "Hình ảnh") })
+                    {
+                        <label class="opt"><input type="radio" name="bg" value="@value" checked="@Is("UI.Bg", "default", value)"><span><i class="sw sw-@value"></i>@text</span></label>
+                    }
+                </div>
+                <b>Kiểu hiển thị menu</b>
+                <div class="opts two-o">
+                    <label class="opt"><input type="radio" name="menu" value="wide" checked="@Is("UI.Menu", "wide", "wide")"><span>☰ Mở rộng (hiển thị tên)</span></label>
+                    <label class="opt"><input type="radio" name="menu" value="mini" checked="@Is("UI.Menu", "wide", "mini")"><span>▦ Thu gọn (chỉ hiển thị icon)</span></label>
+                </div>
+            </section>
+            <section class="abox" data-for="noti">
+                <h3><svg><use href="#i-bell" /></svg>Thông báo</h3>
+                <p>Chọn sự kiện làm hiện chấm đỏ trên chuông trong 24 giờ.</p>
+                <label class="sw-row">Đăng nhập thất bại<input type="checkbox" class="tg" name="notiLogin" value="true" checked="@On("Noti.Login")"></label>
+                <label class="sw-row">Lỗi trợ lý AI<input type="checkbox" class="tg" name="notiAi" value="true" checked="@On("Noti.Ai")"></label>
+            </section>
+        </div>
+        <div class="st-col">
+            <section class="abox" data-for="general">
+                <h3><svg><use href="#i-info" /></svg>Tổng quan hệ thống</h3>
+                <div class="stats">
+                    <div><strong>@ViewBag.Users</strong>Tài khoản</div>
+                    <div><strong>@ViewBag.Chats</strong>Hội thoại AI</div>
+                    <div><strong>@ViewBag.Docs</strong>Hồ sơ</div>
+                </div>
+                <p class="cfg-row"><span>Phiên bản</span><small>@GetType().Assembly.GetName().Version?.ToString(3)</small></p>
+                <p class="cfg-row"><span>Nền tảng</span><small>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</small></p>
+                <p class="cfg-row"><span>Giờ máy chủ</span><small>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</small></p>
+                <p class="cfg-row"><span>Danh mục</span><small>@ViewBag.Cats mục</small></p>
+            </section>
+            <section class="abox" data-for="appearance">
+                <h3><svg><use href="#s-screen" /></svg>Xem trước giao diện</h3>
+                <div class="pvw" aria-hidden="true">
+                    <div class="pv-side"><b>Health247 Admin</b><span>Dashboard</span><span>Người dùng</span><span>Danh mục</span><span class="on">Cài đặt hệ thống</span></div>
+                    <div class="pv-main"><i></i><div><i></i><i></i><i></i></div><i class="big"></i></div>
+                </div>
+            </section>
+            <section class="abox" data-for="appearance">
+                <h3><svg><use href="#i-layers" /></svg>Tùy chọn bổ sung</h3>
+                <label class="sw-row">Bo tròn giao diện (Rounded)<input type="checkbox" class="tg" name="rounded" value="true" checked="@On("UI.Rounded")"></label>
+                <label class="sw-row">Hiệu ứng chuyển trang (Transition)<input type="checkbox" class="tg" name="transition" value="true" checked="@On("UI.Transition")"></label>
+                <label class="sw-row">Hiển thị ảnh nền trang đăng nhập<input type="checkbox" class="tg" name="loginBg" value="true" checked="@On("UI.LoginBg", "0")"></label>
+            </section>
+            <section class="abox" data-for="noti">
+                <h3><svg><use href="#i-log" /></svg>Cảnh báo gần đây</h3>
+                <div class="stats two-s">
+                    <div><strong>@ViewBag.Fails</strong>Đăng nhập lỗi (24 giờ)</div>
+                    <div><strong>@ViewBag.AiErrors</strong>Lỗi AI (24 giờ)</div>
+                </div>
+                @foreach (var l in (List<AuditLog>)ViewBag.Alerts)
+                {
+                    <p class="cfg-row"><span>@(l.Action == "login.fail" ? "🔒 Đăng nhập lỗi" : l.Action == "ai.error" ? "🤖 Lỗi AI" : l.Action == "admin.backup" ? "⬇ Sao lưu" : "♻ Khôi phục") · @l.UserEmail</span><small>@l.At.ToLocalTime().ToString("dd/MM HH:mm")</small></p>
+                }
+                @if (((List<AuditLog>)ViewBag.Alerts).Count == 0)
+                {
+                    <p>Chưa có cảnh báo nào.</p>
+                }
+            </section>
+        </div>
+        <div class="st-save">
+            <button class="save">💾 Lưu cài đặt</button>
+            <button class="btn" name="reset" value="true" data-for="appearance">Khôi phục mặc định</button>
+        </div>
+    </form>
+    <div class="st-grid cfg-ext">
+        <div class="st-col">
+            <section class="abox" data-for="backup">
+                <h3><svg><use href="#s-db" /></svg>Tạo bản sao lưu</h3>
+                <p>Gồm cấu hình và @ViewBag.Cats danh mục, không chứa dữ liệu cá nhân.</p>
+                <a class="save" href="/Admin/Settings/Export">⬇ Tải bản sao lưu (.json)</a>
+            </section>
+            <section class="abox" data-for="backup">
+                <h3><svg><use href="#i-clock" /></svg>Khôi phục cấu hình</h3>
+                <p>Chỉ áp dụng phần cấu hình trong tệp, kể cả bật/tắt đăng ký và trợ lý AI.</p>
+                <form method="post" action="/Admin/Settings/Restore" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input class="drop" type="file" name="file" accept=".json" required>
+                    <button class="btn">Khôi phục</button>
+                </form>
+            </section>
+        </div>
+        <div class="st-col">
+            <section class="abox" data-for="backup">
+                <h3><svg><use href="#i-log" /></svg>Lịch sử sao lưu &amp; khôi phục</h3>
+                @foreach (var l in (List<AuditLog>)ViewBag.History)
+                {
+                    <p class="cfg-row"><span>@(l.Action == "login.fail" ? "🔒 Đăng nhập lỗi" : l.Action == "ai.error" ? "🤖 Lỗi AI" : l.Action == "admin.backup" ? "⬇ Sao lưu" : "♻ Khôi phục") · @l.UserEmail</span><small>@l.At.ToLocalTime().ToString("dd/MM HH:mm")</small></p>
+                }
+                @if (((List<AuditLog>)ViewBag.History).Count == 0)
+                {
+                    <p>Chưa có bản sao lưu nào.</p>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        var st = document.querySelector('.cfg'), f = document.getElementById('stForm'), b = document.body;
+        document.querySelectorAll('[data-go]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                var t = a.dataset.go;
+                st.dataset.tab = f.elements.tab.value = t;
+                document.querySelectorAll('[data-go]').forEach(function (x) { x.classList.toggle(x.closest('aside') ? 'cur' : 'on', x.dataset.go === t); });
+                history.replaceState(null, '', '?tab=' + t);
+            });
+        });
+        // Xem thử ngay, chỉ lưu khi bấm "Lưu cài đặt"
+        var pick = document.getElementById('cPick'), radio = document.getElementById('cRadio');
+        pick.addEventListener('input', function () { radio.value = pick.value; radio.checked = true; b.style.setProperty('--side', pick.value); });
+        f.addEventListener('change', function (e) {
+            var x = e.target;
+            if (x.name === 'mode') { b.dataset.mode = x.value; applyMode(); }
+            if (x.name === 'color') b.style.setProperty('--side', x.value);
+            if (x.name === 'bg') { b.classList.remove('bg-default', 'bg-gradient', 'bg-plain', 'bg-image'); b.classList.add('bg-' + x.value); }
+            if (x.name === 'menu') b.classList.toggle('mini', x.value === 'mini');
+            if (x.name === 'rounded') b.classList.toggle('sq', !x.checked);
+        });
+        f.addEventListener('submit', function () { try { localStorage.removeItem('adm-mini'); } catch (e) { } });
+    })();
+</script>

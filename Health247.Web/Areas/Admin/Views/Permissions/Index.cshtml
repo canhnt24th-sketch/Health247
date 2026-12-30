@@ -1,0 +1,92 @@
+﻿@model Health247.Web.Areas.Admin.Controllers.PermissionVm
+@{
+    ViewData["T"] = "Phân quyền";
+}
+<div class="cfg">
+    <div class="st-head">
+        <svg><use href="#i-shield" /></svg>
+        <div><h2>Phân quyền &amp; Bảo mật</h2><p>Theo dõi vai trò, trạng thái tài khoản và hoạt động đăng nhập.</p></div>
+    </div>
+    <div class="stats">
+        <div><strong>@Model.Total</strong>Tài khoản</div>
+        <div><strong>@Model.Admins.Count</strong>Quản trị viên</div>
+        <div><strong>@Model.Locked.Count</strong>Đang bị khóa</div>
+    </div>
+    <div class="pm-charts">
+        <section class="abox"><h3>Vai trò</h3><div class="pm-cv"><canvas id="cRole"></canvas></div></section>
+        <section class="abox"><h3>Trạng thái tài khoản</h3><div class="pm-cv"><canvas id="cState"></canvas></div></section>
+        <section class="abox"><h3>Đăng nhập 7 ngày</h3><div class="pm-cv"><canvas id="cLogin"></canvas></div></section>
+    </div>
+    <div class="st-grid">
+        <div class="st-col">
+            <section class="abox">
+                <h3>Bảng phân quyền</h3>
+                <table class="perm">
+                    <tr><th>Chức năng</th><th>Admin</th><th>User</th></tr>
+                    <tr><td>Trang quản trị</td><td>✔</td><td>✖</td></tr>
+                    <tr><td>Cài đặt, sao lưu hệ thống</td><td>✔</td><td>✖</td></tr>
+                    <tr><td>Chat AI, hồ sơ cá nhân</td><td>✔</td><td>✔</td></tr>
+                </table>
+                <b>Quản trị viên</b>
+                @foreach (var u in Model.Admins)
+                {
+                    <p class="cfg-row"><span>@(u.DisplayName ?? u.UserName)</span><small>@u.Email</small></p>
+                }
+                <a class="btn" href="/Admin/Users">Đổi quyền / quản lý người dùng</a>
+            </section>
+        </div>
+        <div class="st-col">
+            <section class="abox">
+                <h3>Tài khoản đang bị khóa</h3>
+                @foreach (var u in Model.Locked)
+                {
+                    <form method="post" action="/Admin/Permissions/Unlock" class="cfg-row">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@u.Id"><span>@u.Email</span><button class="btn">Mở khóa</button>
+                    </form>
+                }
+                @if (Model.Locked.Count == 0)
+                {
+                    <p>Không có tài khoản nào bị khóa.</p>
+                }
+            </section>
+            <section class="abox">
+                <h3>Đăng nhập thất bại gần đây</h3>
+                @foreach (var l in Model.Fails)
+                {
+                    <p class="cfg-row"><span>🔒 @l.UserEmail</span><small>@DateTime.SpecifyKind(l.At, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM HH:mm")</small></p>
+                }
+                @if (Model.Fails.Count == 0)
+                {
+                    <p>Chưa có lần đăng nhập lỗi nào.</p>
+                }
+            </section>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        Chart.defaults.color = getComputedStyle(document.body).color;
+        function ring(id, labels, data, colors) {
+            new Chart(document.getElementById(id), {
+                type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 0 }] },
+                options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+        var total = @Model.Total, admins = @Model.Admins.Count, locked = @Model.Locked.Count;
+        ring('cRole', ['Admin', 'User'], [admins, total - admins], ['#1769e8', '#16a34a']);
+        ring('cState', ['Hoạt động', 'Bị khóa'], [total - locked, locked], ['#16a34a', '#e32635']);
+        new Chart(document.getElementById('cLogin'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.Days),
+                datasets: [
+                    { label: 'Thành công', data: @Json.Serialize(Model.Ok), backgroundColor: '#1769e8', borderRadius: 5 },
+                    { label: 'Thất bại', data: @Json.Serialize(Model.Fail), backgroundColor: '#f07d0a', borderRadius: 5 }
+                ]
+            },
+            options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+        });
+    })();
+</script>
