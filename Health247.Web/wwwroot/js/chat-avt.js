@@ -230,3 +230,22 @@
     };
     paint();
 })();
+// Phần dưới khung chat dùng chung nền với khung tin nhắn (chỉ thêm)
+(() => {
+    const chat = document.querySelector('.chat'), box = document.getElementById('msgs');
+    if (!chat || !box) return;
+    document.head.insertAdjacentHTML('beforeend', `<style>
+        .chat.nen > .msgs { background: transparent !important; }
+        .chat.nen > .ch { background: var(--c); }
+        .chat.nen > .chips button:not(:hover), .chat.nen > .inp .box { background: var(--c); }
+    </style>`);
+    const sync = () => {
+        // ở trang khác (hồ sơ, chỉ số...) thì không phủ nền
+        const bg = chat.classList.contains('pgv') ? '' : box.style.background;
+        chat.classList.toggle('nen', !!bg);
+        chat.style.background = bg;
+    };
+    new MutationObserver(sync).observe(box, { attributes: true, attributeFilter: ['style'] });
+    new MutationObserver(sync).observe(chat, { attributes: true, attributeFilter: ['class'] });
+    sync();
+})();
