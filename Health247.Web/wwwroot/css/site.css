@@ -4105,15 +4105,51 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
     }
 
 /* ===== BẢNG NHẬP ĐƠN THUỐC ===== */
-.vs-dlg { width: min(760px, 96vw) }
-.vs-rx { display: grid; gap: 8px; min-width: 0; overflow-x: auto }
-.vs-rx table { width: 100%; min-width: 480px; border-collapse: collapse }
-.vs-rx th, .vs-rx td { border: 1px solid var(--b); padding: 4px; text-align: left }
-.vs-rx th { background: var(--u); padding: 7px }
-.vs-rx td input { border: 0; padding: 6px }
-.vs-rx td:last-child { width: 1%; text-align: center }
-.vs-rx td .vs-btn { padding: 4px 9px }
-.vs-rx > .vs-btn { justify-self: start }
+.vs-dlg {
+    width: min(760px, 96vw)
+}
+
+.vs-rx {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto
+}
+
+    .vs-rx table {
+        width: 100%;
+        min-width: 480px;
+        border-collapse: collapse
+    }
+
+    .vs-rx th, .vs-rx td {
+        border: 1px solid var(--b);
+        padding: 4px;
+        text-align: left
+    }
+
+    .vs-rx th {
+        background: var(--u);
+        padding: 7px
+    }
+
+    .vs-rx td input {
+        border: 0;
+        padding: 6px
+    }
+
+    .vs-rx td:last-child {
+        width: 1%;
+        text-align: center
+    }
+
+    .vs-rx td .vs-btn {
+        padding: 4px 9px
+    }
+
+    .vs-rx > .vs-btn {
+        justify-self: start
+    }
 
 
 /* Nhóm "Sức khỏe của tôi" */
@@ -4127,6 +4163,7 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
     list-style: none;
     white-space: nowrap;
 }
+
     .side nav summary::-webkit-details-marker {
         display: none;
     }
@@ -4349,4 +4386,77 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
 
 .lh-opt[aria-selected="true"] .lh-check {
     visibility: visible;
+}
+/* ===== Danh sách chọn trong form Nhắc lịch ===== */
+.nl-form select.lh-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none
+}
+
+.nl-form .lh-btn {
+    min-height: 48px;
+    border-color: #1d7bf2;
+    background: color-mix(in srgb,#1d7bf2 9%,var(--c));
+    cursor: pointer
+}
+
+.nl-form .lh-arrow {
+    transition: transform .2s
+}
+
+.nl-form .lh-btn[aria-expanded=true] .lh-arrow {
+    transform: rotate(180deg)
+}
+
+.nl-form .lh-list {
+    top: calc(100% + 10px);
+    overflow: visible;
+    animation: lhin .16s ease
+}
+
+    .nl-form .lh-list[hidden] {
+        display: none
+    }
+
+    .nl-form .lh-list::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        width: 12px;
+        height: 12px;
+        background: var(--c);
+        border: solid var(--b);
+        border-width: 1px 0 0 1px;
+        transform: translateX(-50%) rotate(45deg)
+    }
+
+.nl-form .lh-opt {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    margin-top: 2px
+}
+
+    .nl-form .lh-opt::before, .nl-form .lh-check {
+        display: none
+    }
+
+    .nl-form .lh-opt:hover, .nl-form .lh-opt:focus-visible {
+        background: #1d7bf21f
+    }
+
+    .nl-form .lh-opt[aria-selected=true] {
+        background: linear-gradient(100deg,#0563e0,#2f98ff);
+        color: #fff
+    }
+
+@keyframes lhin {
+    from {
+        opacity: 0;
+        transform: translateY(-6px)
+    }
 }

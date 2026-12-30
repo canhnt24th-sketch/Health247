@@ -42,4 +42,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute("admin", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+app.MapGet("/winfont/{f}", (string f) => f is "times.ttf" or "timesbd.ttf" or "timesi.ttf"
+    ? Results.File(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), f), "font/ttf")
+    : Results.NotFound()).RequireAuthorization();
 app.Run();

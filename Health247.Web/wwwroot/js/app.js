@@ -847,6 +847,19 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
         'Chẩn đoán': ['#e5484d', svg('<path d="M12 20s-8.5-5-8.5-11A4.6 4.6 0 0 1 12 6.500 4.6 4.6 0 0 1 20.500 9c0 6-8.500 11-8.500 11z"/><path d="M3.500 12H8l2-3 3 6 2-3h5.500"/>')],
         'Đơn thuốc': ['#10a971', svg('<path d="M10 20a4.600 4.600 0 0 1-6-6l10-10a4.600 4.600 0 0 1 6 6z"/><path fill="currentColor" d="M9 9l6 6-5 5a4.600 4.600 0 0 1-6-6z"/>')]
     };
+    const CAL = x => svg('<path d="M16 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M3 10h17M8 3v4M15 3v4M7 14h.01M11 14h.01M7 17.5h.01"/>' + x);
+    Object.assign(ICONS, {
+        'Một lần': ['#1d7bf2', CAL('<circle cx="17.5" cy="17.5" r="4.5"/><path d="M17.5 15.5v2l1.5 1"/>')],
+        'Hàng ngày': ['#10a971', CAL('<circle cx="17.5" cy="17.5" r="2.5"/><path d="M17.5 12.5v.5M17.5 22v.5M12.5 17.5h.5M22 17.5h.5M14 14l.4.4M20.6 20.6l.4.4M14 21l.4-.4M20.6 14.4l.4-.4"/>')],
+        'Hàng tuần': ['#7356e8', CAL('<path d="M13.5 13.5h8v8h-8zM15.5 17.5l1.5 1.5 2.5-3"/>')],
+        'Hàng tháng': ['#f5761a', CAL('<circle cx="17.5" cy="17.5" r="5" fill="currentColor"/><path stroke="#fff" d="M17.5 15v2.5H20"/>')],
+        'Thấp': ['#10a971', svg('<path d="M5 20v-5M12 20v-1M19 20v-1"/>')],
+        'Trung bình': ['#f5761a', svg('<path d="M5 20v-5M12 20V10M19 20v-1"/>')],
+        'Cao': ['#e5484d', svg('<path d="M5 20v-5M12 20V10M19 20V4"/>')],
+        'Uống thuốc': ['#1d7bf2', svg('<path d="M10 20a4.6 4.6 0 0 1-6-6L14 4a4.6 4.6 0 0 1 6 6zM9 9l6 6"/>')],
+        'Tái khám': ['#10a971', svg('<path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/>')],
+        'Đo chỉ số': ['#e5484d', svg('<path d="M2 12h5l3-8 4 16 3-8h5"/>')]
+    });
     const OTHER = ['#7375f5', svg('<path fill="currentColor" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>')];
 
     const make = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -870,7 +883,8 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
         sel.after(box);
 
         const show = () => {
-            btn.replaceChildren(icon(sel.value), text(sel.value), make('span', 'lh-arrow', svg('<path d="M6 9l6 6 6-6"/>')));
+            const now = sel.selectedOptions[0]?.text || '';
+            btn.replaceChildren(icon(now), text(now), make('span', 'lh-arrow', svg('<path d="M6 9l6 6 6-6"/>')));
             [...list.children].forEach(o => o.setAttribute('aria-selected', o.dataset.v === sel.value));
         };
 
@@ -879,7 +893,7 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
             o.type = 'button';
             o.setAttribute('role', 'option');
             o.dataset.v = op.value;
-            o.append(icon(op.value), text(op.text), make('span', 'lh-check', svg('<path d="M5 12l5 5 9-10"/>')));
+            o.append(icon(op.text), text(op.text), make('span', 'lh-check', svg('<path d="M5 12l5 5 9-10"/>')));
             o.onclick = () => {
                 sel.value = op.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -910,7 +924,7 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     // Bấm ra ngoài thì đóng danh sách
     document.addEventListener('click', e => document.querySelectorAll('.lh-box').forEach(b => { if (!b.contains(e.target)) close(b); }));
     // Trang được vẽ lại bằng JS nên theo dõi để gắn lại
-    const scan = () => document.querySelectorAll('form[data-k="rec"] select[name="type"]').forEach(dress);
+    const scan = () => document.querySelectorAll('form[data-k="rec"] select[name="type"], form[data-k="nl"] select').forEach(dress);
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
     scan();
 })();

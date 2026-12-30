@@ -226,3 +226,62 @@
     font-size: 32px;
     font-weight: 700
 }
+
+/* Thanh bên xanh biển: chữ trắng, chữ vàng (chỉ thêm) */
+.app > .side {
+    --t: #fff;
+    --m: #d6ecff;
+    --b: #ffffff3d;
+    background: #1769e8 !important;
+    //đổi màu nền thanh bên sang xanh biển
+        color: #fff !important;
+    scrollbar-color: #ffffff80 transparent;
+}
+
+.app .side a:hover,
+.app .side .hi:hover,
+.app .side nav summary:hover {
+    background: #ffffff1f;
+}
+
+.app .side a.on,
+.app .side .hi.on,
+.app .side nav .grp:not([open]):has(a.on) summary {
+    background: #ffffff2e;
+    color: #fff;
+}
+
+.app .side .more {
+    color: #fff;
+}
+
+/* Trò chuyện AI, Cài đặt, Lịch sử trò chuyện: chữ vàng */
+.app .side nav a[data-v="chat"] .tx,
+.app .side .bot a[data-v="set"] .tx,
+.app .side .hh > span:first-child {
+    color: #ffe14d;
+    font-weight: 700;
+}
+
+/* Icon lịch sử chat: trắng, nét đậm */
+.app .side .hi .ic {
+    color: #fff;
+    stroke-width: 2.6;
+}
+/* Logo không khung trên nền xanh */
+.app .side .brand .logo {
+    width: 60px;
+    min-width: 60px;
+    background: url(../images/health247-logo-white.png) center / contain no-repeat;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+    .app .side .brand .logo img {
+        display: none;
+    }
+
+.app.c .side .brand .logo {
+    width: 48px;
+    min-width: 48px;
+}

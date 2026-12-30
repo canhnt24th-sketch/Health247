@@ -150,3 +150,83 @@
     };
     paint();
 })();
+
+// Đổi tên + ảnh đại diện trợ lý ở khung chat chính, nằm trong nút ⓘ (chỉ thêm, không đổi logic cũ)
+(() => {
+    const head = document.querySelector('.chat .ch'), box = document.getElementById('msgs');
+    const panel = head?.querySelector('.bgp'), info = head?.querySelector('.ib:not(.mob)');
+    if (!panel || !box) return;
+    const title = head.querySelector(':scope > div > b'), headAv = head.querySelector(':scope > .av');
+    const DEF_NAME = title.textContent, KEY = 'h247ai:' + (document.body.dataset.name || 'Bạn');
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
+
+    panel.insertAdjacentHTML('afterbegin', `
+        <b>Trợ lý AI</b>
+        <input type="text" data-ai-name maxlength="30" placeholder="Nhập tên trợ lý..." aria-label="Tên trợ lý"
+               style="padding:8px 12px;border:1px solid var(--b);border-radius:10px;background:transparent;color:inherit;font:inherit">
+        <label>Đổi ảnh đại diện<input type="file" accept="image/*" data-ai-file hidden></label>
+        <button type="button" data-ai-reset>Tên &amp; ảnh mặc định</button>
+        <hr style="width:100%;border:0;border-top:1px solid var(--b)">`);
+    const nameInput = panel.querySelector('[data-ai-name]'), file = panel.querySelector('[data-ai-file]');
+    nameInput.value = cfg.name || '';
+    if (info) info.title = 'Tùy chỉnh trợ lý và nền chat';
+
+    // gắn ảnh vào 1 ô avatar; chỉ sửa khi khác để khỏi vẽ lại
+    const setAv = el => {
+        const want = cfg.img || '';
+        if ((el.dataset.img || '') === want) return;
+        el.dataset.img = want;
+        if (!want) { el.textContent = '🤖'; return; }
+        const img = document.createElement('img');
+        img.src = want; img.alt = '';
+        el.replaceChildren(img);
+    };
+    const paint = () => {
+        title.textContent = cfg.name || DEF_NAME;
+        setAv(headAv);
+        box.querySelectorAll('.row:not(.u) > .av').forEach(setAv);
+    };
+    const save = () => {
+        paint();
+        try { localStorage.setItem(KEY, JSON.stringify(cfg)); }
+        catch { alert('Không lưu được, chỉ giữ đến khi tải lại trang.'); }
+    };
+
+    nameInput.oninput = () => { cfg.name = nameInput.value.trim(); save(); };
+    panel.querySelector('[data-ai-reset]').onclick = () => { cfg = {}; nameInput.value = ''; save(); };
+    file.onchange = () => {
+        const f = file.files[0];
+        file.value = '';
+        if (!f) return;
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => {
+            // cắt vuông ở giữa và thu nhỏ còn 128px
+            const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+            c.width = c.height = 128;
+            c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+            URL.revokeObjectURL(url);
+            cfg.img = c.toDataURL('image/png');
+            save();
+        };
+        img.onerror = () => alert('Không đọc được ảnh này.');
+        img.src = url;
+    };
+
+    // tin nhắn mới cũng dùng ảnh đã chọn
+    new MutationObserver(() => box.querySelectorAll('.row:not(.u) > .av').forEach(setAv))
+        .observe(box, { childList: true });
+
+    // báo cho AI biết tên mới (đặt đầu context để không bị server cắt bớt)
+    const oldFetch = window.fetch.bind(window);
+    window.fetch = (url, opt) => {
+        if (cfg.name && url === '/api/chat' && opt?.body instanceof FormData) {
+            try {
+                const tenTroLy = `Người dùng đặt tên cho bạn là "${cfg.name}". Khi xưng tên hãy dùng tên này thay cho "Health247 AI".`;
+                opt.body.set('context', JSON.stringify({ tenTroLy, ...JSON.parse(opt.body.get('context') || '{}') }));
+            } catch { }
+        }
+        return oldFetch(url, opt);
+    };
+    paint();
+})();
