@@ -72,8 +72,10 @@
     </style>
     <link rel="stylesheet" href="~/css/split.css?v=@DateTime.Now.Ticks" />
     <link rel="stylesheet" href="~/css/home.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/welcome.css?v=@DateTime.Now.Ticks" />
+    <link rel="stylesheet" href="~/css/diary.css?v=@DateTime.Now.Ticks" />
 </head>
-<body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
+<body data-auth="@(User.Identity?.IsAuthenticated == true ? 1 : 0)" data-uid="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" data-name="@L.Name" data-avatar="@L.Avatar" data-admin="@(L.IsAdmin ? 1 : 0)" data-rtypes="@L.Types">
     @Html.AntiForgeryToken()
     <div class="app" id="app">
         <aside class="side">
@@ -101,8 +103,14 @@
                     <a data-v="met"><i data-i="chart"></i><span class="tx">Chỉ số sức khỏe</span></a>
                     <a data-v="tx"><i data-i="cal"></i><span class="tx">Lịch sử khám</span></a>
                     <a data-v="rm"><i data-i="bell"></i><span class="tx">Nhắc lịch</span></a>
+                    <a data-v="nk"><i data-i="pen"></i><span class="tx">Nhật ký cá nhân</span></a>
                 </details>
-                <a id="exnav"><i data-i="search"></i><span class="tx">Khám phá</span></a>
+                <details class="grp" id="kp">
+                    <summary><i data-i="search"></i><span class="tx">Khám phá</span></summary>
+                    <a id="exnav"><i data-i="heart"></i><span class="tx">Cơ thể người 3D</span></a>
+                    <a data-v="tc"><i data-i="chart"></i><span class="tx">Tiêu chí đánh giá chỉ số sức khỏe đầu ra</span></a>
+                </details>
+
             </nav>
             <div class="hh tx"><span>Lịch sử trò chuyện</span><span><button id="sbtn" title="Tìm kiếm"><i data-i="search"></i></button><button id="nbtn" title="Cuộc trò chuyện mới"><i data-i="plus"></i></button></span></div>
             <input id="q" class="tx" placeholder="Tìm theo tên hoặc nội dung..." hidden>
@@ -176,5 +184,8 @@
     <script src="~/js/chat-avt.js?v=@DateTime.Now.Ticks"></script>
     <script src="~/js/split.js?v=@DateTime.Now.Ticks"></script>
     <script src="~/js/pdf-export.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/welcome.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/diary.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/js/criteria.js?v=@DateTime.Now.Ticks"></script>
 </body>
 </html>

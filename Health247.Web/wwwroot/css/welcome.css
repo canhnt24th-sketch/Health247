@@ -1,0 +1,393 @@
+﻿/* Màn hình chào */
+.chat.wlon > .msgs {
+    background: linear-gradient(180deg, var(--g-soft), var(--c, #fff)) !important;
+    padding: 8px 20px;
+}
+
+    .chat.wlon > .msgs > .row, .chat.wlon > .chips {
+        display: none !important;
+    }
+
+.wl {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    flex-shrink: 0;
+}
+
+    .wl h2, .wl h3, .wl p {
+        margin: 0;
+    }
+
+    .wl h2 {
+        font-size: 22px;
+        line-height: 1.25;
+    }
+
+    .wl h3 {
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .wl svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+.wl-hero {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+    .wl-hero img {
+        width: 90px;
+        height: 104px;
+        flex-shrink: 0;
+    }
+
+    .wl-hero p {
+        margin-top: 4px;
+        font-size: 14px;
+        max-width: 52ch;
+    }
+
+    .wl-hero .wl-lead {
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+.wl-card {
+    background: var(--c, #fff);
+    border: 1px solid var(--g-line);
+    border-radius: 16px;
+    padding: 9px 12px;
+}
+
+.wl-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.wl-stat {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+    .wl-stat small {
+        font-size: 12px;
+        opacity: .75;
+    }
+
+    .wl-stat div > small:first-child {
+        display: block;
+    }
+
+    .wl-stat b {
+        font-size: 17px;
+    }
+
+    .wl-stat em {
+        display: table;
+        margin-top: 4px;
+        padding: 2px 10px;
+        border-radius: 99px;
+        font-style: normal;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+.wl em.g {
+    background: #dcf5e4;
+    color: #137a3c;
+}
+
+.wl em.y {
+    background: #fff0c7;
+    color: #8a5a00;
+}
+
+.wl em.r {
+    background: #fde0e0;
+    color: #b42318;
+}
+
+.wl em.n {
+    background: #e9edf3;
+    color: #566174;
+}
+
+.wl-ic {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+    .wl-ic.r {
+        background: #fde6ea;
+        color: #e5322d;
+    }
+
+    .wl-ic.b {
+        background: #e3eeff;
+        color: #1769e8;
+    }
+
+    .wl-ic.g {
+        background: #e0f6e8;
+        color: #159a4c;
+    }
+
+    .wl-ic.p {
+        background: #ebe8ff;
+        color: #5b47d6;
+    }
+
+.wl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.wl button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+    .wl button:focus-visible {
+        outline: 2px solid var(--g);
+        outline-offset: 2px;
+    }
+
+.wl-head button {
+    background: none;
+    border: 0;
+    color: var(--g);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.wl-tips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+}
+
+    .wl-tips button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        padding: 7px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: var(--c, #fff);
+        border: 1px solid var(--g-line);
+        border-radius: 14px;
+    }
+
+        .wl-tips button:hover {
+            border-color: var(--g);
+        }
+
+    .wl-tips i {
+        margin-left: auto;
+        font-style: normal;
+        font-size: 20px;
+        opacity: .6;
+    }
+
+.wl .wl-new {
+    align-self: center;
+    padding: 5px 20px;
+    border: 1px solid var(--g);
+    border-radius: 99px;
+    background: var(--c, #fff);
+    color: var(--g);
+    font-weight: 700;
+}
+
+/* Thanh bên xanh đậm như ảnh mẫu */
+.app > .side {
+    background: linear-gradient(180deg, #0b46b8, #062a75) !important;
+}
+
+    .app > .side nav a.on {
+        background: #1769e8 !important;
+        color: #fff !important;
+    }
+
+/* Cột phải: không bị cắt chữ, không thanh cuộn ngang */
+.app .panel, .app .panel .pb {
+    overflow-x: hidden;
+}
+
+.msgs > .row.wl-greet {
+    display: none !important;
+}
+
+.app .panel .pb {
+    container-type: inline-size;
+}
+
+@container (max-width: 460px) {
+    .app .panel .ov {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .app .panel .ov .ring {
+            width: 140px;
+            margin: 10px auto 0;
+        }
+}
+
+.app .panel .bd {
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+}
+
+/* Menu chọn chế độ AI */
+.chat .ch {
+    position: relative;
+    z-index: 20;
+}
+
+.aim {
+    position: relative;
+    flex-shrink: 0;
+}
+
+    .aim button {
+        font: inherit;
+        color: var(--t, inherit);
+        cursor: pointer;
+    }
+
+    .aim svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .aim button:focus-visible {
+        outline: 2px solid var(--g);
+        outline-offset: 1px;
+    }
+
+.aim-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    white-space: nowrap;
+    font-weight: 600 !important;
+    background: var(--c, #fff);
+    border: 1.5px solid var(--g-line);
+    border-radius: 99px;
+}
+
+.aim-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(370px, 82vw);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--c, #fff);
+    border: 1px solid var(--g-line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px #0a2a6b2e;
+}
+
+    .aim-list[hidden] {
+        display: none;
+    }
+
+    .aim-list button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-radius: 12px;
+    }
+
+        .aim-list button:hover, .aim-list button[aria-selected=true] {
+            background: var(--g-soft);
+        }
+
+.aim-ic {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+}
+
+    .aim-ic.b {
+        background: #d9e8ff;
+        color: #1769e8;
+    }
+
+    .aim-ic.g {
+        background: #ddf6e3;
+        color: #159a4c;
+    }
+
+    .aim-ic.p {
+        background: #e9e6ff;
+        color: #5b47d6;
+    }
+
+.aim-tx {
+    flex: 1;
+    min-width: 0;
+}
+
+    .aim-tx b {
+        display: block;
+        font-size: 14.5px;
+    }
+
+    .aim-tx small {
+        display: block;
+        font-size: 12px;
+        opacity: .72;
+    }
+
+.aim-ok {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--g);
+    color: #fff;
+    font-size: 13px;
+    visibility: hidden;
+}
+
+.aim-list [aria-selected=true] .aim-ok {
+    visibility: visible;
+}

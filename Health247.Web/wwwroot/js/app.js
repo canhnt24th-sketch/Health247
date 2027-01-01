@@ -419,11 +419,34 @@ QUY TẮC: chỉ nói "đã thêm/sửa/xóa" khi bạn thật sự gửi dòng 
     const mkSt = { 'Đường huyết': MS.glu, 'Cholesterol': MS.chol, 'SpO2': MS.spo2, 'Nhiệt độ': MS.tmp }, mkIc = { 'Đường huyết': 'drop', 'Cholesterol': 'flask', 'SpO2': 'lung', 'Nhiệt độ': 'therm' };
     // Giá trị mới nhất của mọi chỉ số
     function mcur() { const l = lastBp(); return { s: l[1], d: l[2], hr: +l[3] || 0, b: bmiNow(), glu: mlast('Đường huyết'), chol: mlast('Cholesterol'), spo: mlast('SpO2'), tmp: mlast('Nhiệt độ') } }
+    // Trang Nhật ký cá nhân (diary.js)
+    PG.nk = () => { Promise.resolve().then(() => window.h247Diary(S.set || (S.set = {}), save)); return '<div id="nk"></div>'; };
+    // Trang Tiêu chí đánh giá (criteria.js)
+    PG.tc = () => { const c = mcur(); return window.h247Criteria(c, mscore(c), mrows(c)); };
+    // Dữ liệu cho màn hình chào (welcome.js)
+    window.h247Cur = () => {
+        const c = mcur(), s = typeof c.s == 'number', v = c.spo ? c.spo.v : null, t = n => String(n).replace('.', ',');
+        return {
+            bmi: c.b, bmiText: t(c.b), bp: s ? c.s + '/' + c.d : '', high: bpSt(c.s, c.d)[1] == 'r',
+            items: [
+                { label: 'Huyết áp', icon: 'heart', color: 'r', value: s ? c.s + ' / ' + c.d : '', unit: 'mmHg', status: bpSt(c.s, c.d) },
+                { label: 'BMI', icon: 'bmi', color: 'b', value: c.b ? t(c.b) : '', unit: '', status: bmiSt(c.b) },
+                { label: 'Nhịp tim', icon: 'pulse', color: 'r', value: c.hr || '', unit: 'nhịp/phút', status: MS.hr(c.hr) },
+                { label: 'SpO₂', icon: 'drop', color: 'b', value: v == null ? '' : t(v), unit: '%', status: MS.spo2(v) }
+            ]
+        };
+    };
     // Điểm minh họa (giống vòng tròn 76/100 cũ nhưng tính theo chỉ số đang có)
+    // [khóa, trạng thái, điểm trừ khi vàng, điểm trừ khi đỏ] - dùng chung cho điểm tổng quan và trang Tiêu chí
+    const mrows = c => [
+        ['bp', bpSt(c.s, c.d), 8, 16], ['hr', MS.hr(c.hr), 6, 10], ['bmi', bmiSt(c.b), 6, 12],
+        ['glu', MS.glu(c.glu && c.glu.v), 6, 12], ['chol', MS.chol(c.chol && c.chol.v), 8, 14],
+        ['spo2', MS.spo2(c.spo && c.spo.v), 10, 16], ['tmp', MS.tmp(c.tmp && c.tmp.v), 6, 12]
+    ];
     function mscore(c) {
         if (!(S.bp.length || S.bmi.length || S.lab.length)) return { v: null, l: 'Chưa có', k: 'n' };
         const pn = (st, r, y) => st[1] == 'r' ? r : st[1] == 'y' ? y : 0,
-            p = pn(bpSt(c.s, c.d), 16, 8) + pn(MS.hr(c.hr), 10, 6) + pn(bmiSt(c.b), 12, 6) + pn(MS.glu(c.glu && c.glu.v), 12, 6) + pn(MS.chol(c.chol && c.chol.v), 14, 8) + pn(MS.spo2(c.spo && c.spo.v), 16, 10) + pn(MS.tmp(c.tmp && c.tmp.v), 12, 6),
+            p = mrows(c).reduce((s, [, st, y, r]) => s + pn(st, r, y), 0),
             v = Math.max(0, 100 - p); return { v: v, l: v >= 85 ? 'Tốt' : v >= 70 ? 'Khá' : v >= 55 ? 'Trung bình' : 'Cần chú ý', k: v >= 85 ? 'g' : v >= 70 ? 'b' : v >= 55 ? 'y' : 'r' }
     }
     // Nhận định nhanh theo ngưỡng tham khảo → [[màu, nội dung], ...]
@@ -791,7 +814,7 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     });
 
     let CV = 'chat'; //let cv chat 
-    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm' || v == 'set'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
+    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm' || v == 'set' || v == 'nk' || v == 'tc'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
     document.querySelectorAll('.side nav a,.bot a').forEach(a => { if (a.dataset.v) a.onclick = () => go(a.dataset.v) });
     if (AUTH) {
         const d = document.body.dataset;

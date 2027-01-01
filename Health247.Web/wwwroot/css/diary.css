@@ -1,0 +1,52 @@
+#nk { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+#nk h2, #nk h3, #nk p { margin: 0; }
+#nk button, .nk-dlg button, .nk-dlg input, .nk-dlg select, .nk-dlg textarea, #nk input, #nk select { font: inherit; color: inherit; }
+#nk button, .nk-dlg button { cursor: pointer; background: var(--c, #fff); border: 1px solid var(--g-line); border-radius: 10px; padding: 6px 12px; }
+#nk button.on, #nk .nk-add, .nk-dlg button[value=ok] { background: var(--g); border-color: var(--g); color: #fff; }
+.nk-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nk-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.nk-top p { font-size: 13px; opacity: .75; }
+#nk .nk-q, #nk .nk-sort { padding: 8px 12px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--c, #fff); }
+.nk-q { width: 260px; }
+.nk-tabs, .nk-bar, .nk-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.nk-bar .nk-sort { margin-left: auto; }
+.nk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.nk-list.rows { grid-template-columns: 1fr; }
+.nk-list article { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--k) 9%, var(--c, #fff)); border: 1px solid color-mix(in srgb, var(--k) 28%, transparent); overflow-wrap: anywhere; }
+.nk-h { display: flex; justify-content: space-between; align-items: center; }
+.nk-list .nk-h > span:first-child { font-size: 24px; }
+#nk .nk-h button { background: none; border: 0; padding: 4px 6px; }
+#nk .nk-h button:not(.on)[data-nk=pin] { opacity: .35; }
+.nk-b { flex: 1; font-size: 13.5px; }
+.nk-b label { display: flex; gap: 8px; align-items: baseline; }
+.nk-list footer { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.nk-list em { font-style: normal; font-weight: 600; color: var(--k); }
+.nk-empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px !important; opacity: .7; }
+.nk-side { display: flex; flex-direction: column; gap: 12px; }
+.nk-side section { background: var(--c, #fff); border: 1px solid var(--g-line); border-radius: 16px; padding: 12px; }
+.nk-cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 2px; margin-top: 8px; }
+#nk .nk-cal button { padding: 4px 0; border: 0; font-size: 12.5px; position: relative; }
+#nk .nk-cal .out { opacity: .4; }
+#nk .nk-cal .now { box-shadow: inset 0 0 0 1.5px var(--g); }
+#nk .nk-cal .on { background: var(--g); }
+.nk-cal .dot::after { content: ""; position: absolute; left: calc(50% - 2px); bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: #e0781a; }
+.nk-stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-top: 8px; }
+.nk-stat b { display: block; font-size: 20px; }
+.nk-stat small { font-size: 11px; opacity: .75; }
+.nk-tags { margin-top: 8px; }
+#nk .nk-tags button { font-size: 12px; padding: 3px 10px; color: var(--k); border-color: var(--k); }
+#nk .nk-tags button.on { background: var(--k); color: #fff; }
+.nk-dlg { width: min(460px, 92vw); border: 0; border-radius: 16px; padding: 18px; background: var(--c, #fff); color: var(--t, #16233a); }
+.nk-dlg::backdrop { background: #0a1a3c80; }
+.nk-dlg label { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; }
+.nk-dlg input, .nk-dlg select, .nk-dlg textarea { padding: 8px 10px; border: 1px solid var(--g-line); border-radius: 10px; background: transparent; }
+.nk-dlg div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+@media (max-width: 1100px) { #nk { grid-template-columns: 1fr; } }
+
+/* Icon mục Nhật ký trên thanh bên: hồng đậm */
+.app .side nav a[data-v="nk"] .ic { color: #db2777; }
+
+/* Nhóm Khám phá trên thanh bên */
+.app .side nav #kp summary .ic { color: #db2777; }
+.app .side nav a[data-v="tc"] .ic { color: #0f9f86; }
+.app .side nav a[data-v="tc"] .tx { white-space: normal; line-height: 1.35; }
