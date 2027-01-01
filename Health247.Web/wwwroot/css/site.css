@@ -4460,3 +4460,168 @@ body.adm .dash-kpis > .dash-kpi:nth-child(6) {
         transform: translateY(-6px)
     }
 }
+/* ===== Trang Cài đặt ===== */
+.st {
+    display: grid;
+    grid-template-columns: 230px minmax(0,1fr);
+    gap: 14px;
+    align-items: start
+}
+
+.st-h {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: color-mix(in srgb,var(--g) 10%,var(--c))
+}
+
+    .st-h img {
+        height: 90px
+    }
+
+.st-n, .sc {
+    background: var(--c);
+    border: 1px solid var(--b);
+    border-radius: 16px
+}
+
+.st-n {
+    display: grid;
+    gap: 4px;
+    padding: 8px
+}
+
+    .st-n button {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: var(--t);
+        font: inherit;
+        text-align: left;
+        cursor: pointer
+    }
+
+    .st-n small {
+        display: block;
+        color: var(--m)
+    }
+
+    .st-n .ic {
+        width: 22px;
+        height: 22px;
+        flex: none
+    }
+
+    .st-n button:hover, .st-n button.on {
+        background: color-mix(in srgb,var(--g) 12%,transparent)
+    }
+
+    .st-n button.on {
+        color: var(--g)
+    }
+
+.st-m {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+    gap: 14px
+}
+
+.sc {
+    padding: 16px
+}
+
+    .sc[hidden] {
+        display: none
+    }
+
+    .sc .nt {
+        margin: 2px 0 12px
+    }
+
+    .sc select {
+        display: block;
+        width: 100%;
+        margin-top: 6px
+    }
+
+.st-seg {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px
+}
+
+    .st-seg input {
+        position: absolute;
+        opacity: 0
+    }
+
+    .st-seg span {
+        display: block;
+        padding: 14px 4px;
+        text-align: center;
+        border: 1px solid var(--b);
+        border-radius: 10px;
+        cursor: pointer
+    }
+
+    .st-seg input:checked + span {
+        border: 2px solid var(--g);
+        color: var(--g);
+        font-weight: 600
+    }
+
+    .st-seg input:focus-visible + span {
+        outline: 2px solid var(--g);
+        outline-offset: 2px
+    }
+
+.st-col {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px
+}
+
+    .st-col input {
+        appearance: none;
+        width: 32px;
+        height: 32px;
+        margin: 0;
+        border-radius: 50%;
+        background: var(--sw);
+        cursor: pointer
+    }
+
+        .st-col input:checked {
+            box-shadow: 0 0 0 3px var(--c),0 0 0 5px var(--sw)
+        }
+
+.sc .st-del {
+    background: #e5322d
+}
+
+@media (max-width:800px) {
+    .st {
+        grid-template-columns: 1fr
+    }
+
+    .st-n {
+        display: flex;
+        overflow-x: auto
+    }
+
+        .st-n button {
+            white-space: nowrap
+        }
+
+        .st-n small, .st-h img {
+            display: none
+        }
+}

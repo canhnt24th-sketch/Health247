@@ -160,7 +160,7 @@
     $('#pb').onchange = e => { const t = e.target; if (t.id == 'rng') { R = +t.value; tab() } else if (t.dataset.c != null) { S.adv[t.dataset.c].s = t.checked ? 2 : 0; tab() } };
     $('#pb').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const a = S.adv[b.dataset.s]; a.s = (a.s + 1) % 3; tab() } };
     /* ===== AI thật, trang menu, form hồ sơ ===== */
-    const SYS = `Bạn là Health247 AI, trợ lý sức khỏe cá nhân. Trả lời MỌI câu hỏi của người dùng bằng tiếng Việt, rõ ràng, dùng Markdown (tiêu đề ##, bảng, danh sách) khi phù hợp. Tuân theo kieuTraLoi trong dữ liệu (Ngắn gọn hoặc Chi tiết). Luôn đối chiếu với DỮ LIỆU NGƯỜI DÙNG (hồ sơ cá nhân, hồ sơ bệnh án, chỉ số, lịch sử điều trị, nhắc lịch, lời khuyên) khi liên quan. Không chẩn đoán chắc chắn, không kê đơn, không yêu cầu đổi hay ngừng thuốc; chỉ dùng khoảng tham chiếu có trong tài liệu hoặc nguồn rõ ràng; với dấu hiệu nghiêm trọng hãy khuyên đi khám. Nếu đọc được chỉ số mới từ tài liệu hoặc tin nhắn, thêm ở CUỐI câu trả lời đúng một dòng <data>JSON</data> dạng {"m":[{"k":"bp","s":145,"d":92,"hr":86},{"k":"wt","w":68,"h":1.7},{"k":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}],"a":[{"c":"Dinh dưỡng","t":"..."}]} (c là Dinh dưỡng, Vận động, Theo dõi chỉ số hoặc Tái khám). Không có thì bỏ dòng này.
+    const SYS = `Bạn là Health247 AI, trợ lý sức khỏe cá nhân. Trả lời MỌI câu hỏi của người dùng bằng tiếng Việt (nếu cuối tin nhắn yêu cầu ngôn ngữ khác thì trả lời hoàn toàn, kể cả tiêu đề và bảng, bằng ngôn ngữ đó), rõ ràng, dùng Markdown (tiêu đề ##, bảng, danh sách) khi phù hợp. Tuân theo kieuTraLoi trong dữ liệu (Ngắn gọn hoặc Chi tiết). Luôn đối chiếu với DỮ LIỆU NGƯỜI DÙNG (hồ sơ cá nhân, hồ sơ bệnh án, chỉ số, lịch sử điều trị, nhắc lịch, lời khuyên) khi liên quan. Không chẩn đoán chắc chắn, không kê đơn, không yêu cầu đổi hay ngừng thuốc; chỉ dùng khoảng tham chiếu có trong tài liệu hoặc nguồn rõ ràng; với dấu hiệu nghiêm trọng hãy khuyên đi khám. Nếu đọc được chỉ số mới từ tài liệu hoặc tin nhắn, thêm ở CUỐI câu trả lời đúng một dòng <data>JSON</data> dạng {"m":[{"k":"bp","s":145,"d":92,"hr":86},{"k":"wt","w":68,"h":1.7},{"k":"lab","n":"Cholesterol","v":5.8,"u":"mmol/L"}],"a":[{"c":"Dinh dưỡng","t":"..."}]} (c là Dinh dưỡng, Vận động, Theo dõi chỉ số hoặc Tái khám). Không có thì bỏ dòng này.
 Khi nói về chỉ số, CHỈ dùng số liệu trong DỮ LIỆU NGƯỜI DÙNG, lấy lần đo mới nhất (phần tử cuối mảng) và không tự bịa số.
 THAO TÁC DỮ LIỆU Ở BẢNG BÊN PHẢI: bạn được tự thêm, sửa, xóa các mục ở bảng bên phải của người dùng (Lời khuyên, Huyết áp, Cân nặng, Xét nghiệm) khi và CHỈ KHI người dùng yêu cầu rõ ràng, ví dụ "thêm cho mình 1 lời khuyên", "xóa lời khuyên số 2", "đánh dấu lời khuyên 1 là hoàn thành", "sửa lần đo huyết áp cuối thành 120/80". Để thực hiện, thêm ở CUỐI câu trả lời đúng một dòng <data>{"ops":[...]}</data>; ứng dụng sẽ tự áp dụng ngay các thao tác trong ops, không cần người dùng xác nhận (nếu cần cả "m" và "a" thì đặt chung trong cùng một dòng <data>).
 Cú pháp mỗi thao tác, trong đó i là số thứ tự "stt" của mục trong DỮ LIỆU NGƯỜI DÙNG (bắt đầu từ 1):
@@ -174,7 +174,7 @@ QUY TẮC: chỉ nói "đã thêm/sửa/xóa" khi bạn thật sự gửi dòng 
     const ctx = () => JSON.stringify({ kieuTraLoi: S.set.ai || 'Ngắn gọn', hoSoCaNhan: (({ cccd, phone, email, addr, ...r }) => r)(S.me), hoSoBenhAn: S.rec, chiSo: { huyetAp: S.bp.map((r, i) => ({ stt: i + 1, ngay: r[0], tamThu: r[1], tamTruong: r[2], nhipTim: r[3] })), canNang: S.bmi.map((r, i) => ({ stt: i + 1, ngay: r[0], kg: r[1] })), chieuCaoM: S.h, xetNghiem: S.lab.map((l, i) => ({ stt: i + 1, ngay: l.d, ten: l.k, giaTri: l.v, donVi: l.u })) }, lichSuDieuTri: S.tx, nhacLich: S.rm, loiKhuyen: S.adv.map((a, i) => ({ stt: i + 1, loai: a.c, noiDung: a.t, trangThai: ST[a.s] })) });
     const chol = () => { const x = S.lab.filter(l => l.k == 'Cholesterol').pop(); return x ? mrow('flask', 'Cholesterol', fmt(x.v), x.u, x.v >= 5.2 ? ['Hơi cao', 'y'] : ['Bình thường', 'g']) : '' };
     const md = s => {
-        let o = '', ul = 0, tb = 0; const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        let o = '', ul = 0, tb = 0; const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/&lt;br\s*\/?&gt;/gi, '<br>'); t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
         for (const r of s.split('\n')) {
             const l = r.trim();
             if (/^\|.*\|$/.test(l)) { if (/^\|[\s:|-]+\|$/.test(l)) continue; const c = l.slice(1, -1).split('|').map(x => inl(x.trim())), h = tb ? 'td' : 'th'; if (!tb) { o += '<table class="tb">'; tb = 1 } o += '<tr>' + c.map(x => `<${h}>${x}</${h}>`).join('') + '</tr>'; continue }
@@ -791,7 +791,7 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     });
 
     let CV = 'chat'; //let cv chat 
-    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
+    function go(v) { CV = v; document.querySelectorAll('.side nav a,.bot a').forEach(a => a.classList.toggle('on', a.dataset.v == (v == 'me' ? 'set' : v))); $('.chat').classList.toggle('pgv', v != 'chat'); $('#app').classList.toggle('wide', v == 'rec' || v == 'tx' || v == 'rm' || v == 'set'); if (v == 'chat') return draw(); $('#pg').innerHTML = v == 'rec' ? PF() : v == 'tx' ? VS() : v == 'rm' ? NL() : F[v] ? sec(v) : PG[v](); $('#app').classList.remove('pv') }
     document.querySelectorAll('.side nav a,.bot a').forEach(a => { if (a.dataset.v) a.onclick = () => go(a.dataset.v) });
     if (AUTH) {
         const d = document.body.dataset;
@@ -812,8 +812,244 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     };
     const th = () => { const s = S.set || {}, r = document.documentElement; if (s.th) r.dataset.theme = s.th; else r.removeAttribute('data-theme'); r.style.setProperty('--g', s.color || '#1769e8') }; { const s = S.set || {}, r = document.documentElement; if (s.th) r.dataset.theme = s.th; else r.removeAttribute('data-theme'); r.style.setProperty('--g', s.color || '#1769e8') }; { const t = S.set && S.set.th; if (t) document.documentElement.dataset.theme = t; else document.documentElement.removeAttribute('data-theme') };
     const SM = () => { const lo = `${ic('out')}<span><b>Đăng xuất</b></span>${ic('chev')}`; return `<div class="sm"><div class="li" data-go="me">${ic('user')}<span><b>Cá nhân hóa</b><br><small class="nt">Thông tin giúp AI trả lời đúng với bạn</small></span>${ic('chev')}</div>${AUTH ? `<a class="li" href="/Account/Profile">${ic('set')}<span><b>Tài khoản</b><br><small class="nt">Ảnh đại diện, tên hiển thị, đổi mật khẩu</small></span>${ic('chev')}</a>` : ''}${AUTH ? `<a class="li out2" href="/Account/Logout">${lo}</a>` : `<div class="li out2" id="lo">${lo}</div>`}</div>` };
-    PG.set = () => { const o = (id, l, c) => `<label>${l}<select id="${id}">${c.map(x => `<option value="${x[0]}" ${(S.set[id] || (id == 'ai' ? 'Ngắn gọn' : '')) == x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>`; return `<h3>Cài đặt</h3><div class="fm">${o('th', 'Giao diện', [['', 'Theo thiết bị'], ['light', 'Sáng'], ['dark', 'Tối']])}${o('ai', 'Kiểu trả lời của AI', [['Ngắn gọn', 'Ngắn gọn'], ['Chi tiết', 'Chi tiết']])}</div>${SM()}<hr><p><button class="go" id="rst" style="background:#e5322d">Xóa toàn bộ dữ liệu của tôi</button></p><p class="nt">Xóa chat, hồ sơ, chỉ số, điều trị và nhắc lịch của tài khoản này.</p>` };
-    $('#pg').onchange = e => { const t = e.target; if (t.id == 'th') { S.set.th = t.value; th(); save() } if (t.id == 'ai') { S.set.ai = t.value; save() } };
+    document.head.insertAdjacentHTML('beforeend', `<style>
+/* ===== Trang Cài đặt ===== */
+.cai{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.cai-h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-radius:16px;background:color-mix(in srgb,var(--g) 10%,var(--c))}
+.cai-h img{height:90px}
+.cai-n,.cai-c{background:var(--c);border:1px solid var(--b);border-radius:16px}
+.cai-n{display:grid;gap:4px;padding:8px}
+.cai-n button{display:flex;gap:10px;align-items:center;padding:10px;border:0;border-radius:10px;background:none;color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.cai-n small{display:block;color:var(--m)}
+.cai-n .ic{width:22px;height:22px;flex:none}
+.cai-n button:hover,.cai-n button.on{background:color-mix(in srgb,var(--g) 12%,transparent)}
+.cai-n button.on{color:var(--g)}
+.cai-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.cai-c{padding:16px}
+.cai-c[hidden]{display:none}
+.cai-c .nt{margin:2px 0 12px}
+.cai-c select{display:block;width:100%;margin-top:6px}
+.cai-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cai-seg input{position:absolute;opacity:0}
+.cai-seg span{display:block;padding:14px 4px;text-align:center;border:1px solid var(--b);border-radius:10px;cursor:pointer}
+.cai-seg input:checked+span{border:2px solid var(--g);color:var(--g);font-weight:600}
+.cai-seg input:focus-visible+span{outline:2px solid var(--g);outline-offset:2px}
+.cai-col{display:flex;flex-wrap:wrap;gap:12px}
+.cai-col input{appearance:none;width:32px;height:32px;margin:0;border-radius:50%;background:var(--sw);cursor:pointer}
+.cai-col input:checked{box-shadow:0 0 0 3px var(--c),0 0 0 5px var(--sw)}
+.cai-c .cai-del{background:#e5322d}
+@media (max-width:800px){.cai{grid-template-columns:1fr}.cai-n{display:flex;overflow-x:auto}.cai-n button{white-space:nowrap}.cai-n small,.cai-h img{display:none}}
+</style>`);
+    PG.set = () => {
+        const th = S.set.th || '', cl = S.set.color || '#1769e8', ai = S.set.ai || 'Ngắn gọn';
+        const tabs = [['all', 'set', 'Tổng quan', 'Tất cả tùy chọn'], ['ui', 'home', 'Giao diện', 'Sáng tối, màu chủ đạo'], ['ai', 'chat', 'Trợ lý AI', 'Kiểu trả lời'], ['acc', 'user', 'Tài khoản', 'Cá nhân hóa, đăng xuất'], ['data', 'file', 'Dữ liệu', 'Xóa dữ liệu cá nhân']];
+        const card = (g, t, d, body) => `<section class="cai-c" data-g="${g}"><h4>${t}</h4><p class="nt">${d}</p>${body}</section>`;
+        return `<div class="cai"><header class="cai-h"><div><h3>Cài đặt</h3><p class="nt">Tùy chỉnh trải nghiệm, trợ lý AI và dữ liệu cá nhân của bạn.</p></div><img src="/images/home-robot.svg" alt=""></header>
+<nav class="cai-n">${tabs.map((x, i) => `<button type="button" data-tab="${x[0]}" class="${i ? '' : 'on'}">${ic(x[1])}<span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('')}
+<button type="button" data-go="rm">${ic('bell')}<span><b>Nhắc lịch</b><small>Lịch nhắc sức khỏe</small></span></button></nav>
+<div class="cai-m">
+${card('ui', 'Giao diện', 'Chọn chế độ hiển thị.', `<div class="cai-seg">${[['light', 'Sáng'], ['dark', 'Tối'], ['', 'Theo hệ thống']].map(x => `<label><input type="radio" name="th" value="${x[0]}" ${th == x[0] ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</div>`)}
+${card('ui', 'Màu chủ đạo', 'Áp dụng cho nút và điểm nhấn.', `<div class="cai-col">${[['#1769e8', 'Xanh dương'], ['#10a971', 'Xanh lá'], ['#6d4aff', 'Tím'], ['#f08c1a', 'Cam'], ['#e5487a', 'Hồng']].map(x => `<input type="radio" name="color" value="${x[0]}" aria-label="${x[1]}" title="${x[1]}" style="--sw:${x[0]}" ${cl == x[0] ? 'checked' : ''}>`).join('')}</div>`)}
+${card('ai', 'Trợ lý AI', 'Chọn độ dài câu trả lời.', `<label>Kiểu trả lời của AI<select id="ai">${['Ngắn gọn', 'Chi tiết'].map(x => `<option ${ai == x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`)}
+${card('acc', 'Tài khoản và cá nhân hóa', 'Quản lý thông tin của bạn.', SM())}
+${card('data', 'Dữ liệu của tôi', 'Xóa chat, hồ sơ, chỉ số, điều trị và nhắc lịch của tài khoản này.', `<button class="go cai-del" id="rst">Xóa toàn bộ dữ liệu của tôi</button>`)}
+</div></div>`;
+    };
+    $('#pg').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; document.querySelectorAll('#pg [data-tab]').forEach(x => x.classList.toggle('on', x == b)); document.querySelectorAll('#pg .cai-c').forEach(c => c.hidden = b.dataset.tab != 'all' && c.dataset.g != b.dataset.tab) });
+    $('#pg').onchange = e => { const t = e.target; if (t.name == 'th') { S.set.th = t.value; th(); save() } if (t.name == 'color') { S.set.color = t.value; th(); save() } if (t.id == 'ai') { S.set.ai = t.value; save() } };
+    /* ===== CÀI ĐẶT – GIAO DIỆN THEO MẪU ===== */
+    Object.assign(P, {
+        gear: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 2h4l.6 3 2 .9 2.6-1.700 2.8 2.800-1.700 2.600.9 2 3 .6v4l-3 .6-.9 2 1.700 2.600-2.800 2.800-2.600-1.700-2 .9-.6 3h-4l-.6-3-2-.9-2.600 1.700-2.800-2.800 1.700-2.600-.9-2-3-.6v-4l3-.6.9-2L2 7l2.800-2.800 2.600 1.700 2-.9z',
+        sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
+        moon: 'M20 15A9 9 0 0 1 9 4a8.500 8.500 0 1 0 11 11z',
+        mon: 'M3 4h18v12H3zM9 20h6M12 16v4',
+        globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18',
+        shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',
+        db: 'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0'
+    });
+    document.head.insertAdjacentHTML('beforeend', `<style>
+#pg .sx{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start;font-size:17px;color:var(--t)}
+#pg .sx h2{margin:0;font-size:28px}
+#pg .sx h3{margin:0;font-size:26px;color:var(--t)}
+#pg .sx h4{margin:0;font-size:19px;display:flex;align-items:center;gap:10px}
+#pg .sx p{margin:3px 0;color:var(--m);font-size:15px}
+.sx .ic{width:24px;height:24px;flex:none}
+.sx-top{grid-column:1/-1;display:flex;gap:16px;align-items:center}
+.sx-top>.ic{width:48px!important;height:48px!important;color:var(--g)}
+.sx-nav,.sx-card{background:var(--c);border:1px solid var(--b);border-radius:18px;box-shadow:0 4px 16px #1c3c7810}
+.sx-nav{display:grid;padding:8px}
+.sx-nav button{display:flex;gap:14px;align-items:center;padding:14px;border:0;border-bottom:1px solid var(--b);border-radius:12px;background:none;color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.sx-nav button:last-child{border:0}
+.sx-nav small{display:block;font-size:14px;color:var(--m)}
+.sx-nav button:hover,.sx-nav button.on{background:color-mix(in srgb,var(--g) 13%,transparent)}
+.sx-nav button.on b,.sx-nav button.on .ic{color:var(--g)}
+.sx-main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.sx-main>*{grid-column:span 12;min-width:0}
+.sx-main>[hidden]{display:none}
+.sx-card{padding:18px}
+.sx .s8{grid-column:span 8}.sx .s7{grid-column:span 7}.sx .s5{grid-column:span 5}.sx .s4{grid-column:span 4}
+.sx-hero{display:flex;justify-content:space-between;align-items:center;min-height:120px;padding:0 24px;border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--g) 7%,var(--c)),color-mix(in srgb,var(--g) 22%,var(--c)))}
+.sx-hero img{height:140px}
+.sx-look{display:flex;flex-wrap:wrap;gap:24px}
+.sx-seg{display:flex;gap:10px;margin-top:12px}
+.sx-seg label{position:relative;cursor:pointer}
+.sx-seg input{position:absolute;opacity:0}
+.sx-seg span{display:grid;justify-items:center;gap:6px;min-width:100px;padding:12px 10px;border:2px solid var(--b);border-radius:12px}
+.sx-seg input:checked+span{border-color:var(--g);color:var(--g);background:color-mix(in srgb,var(--g) 8%,transparent)}
+.sx-seg input:checked+span::after{content:'✓';position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:14px;text-align:center;line-height:22px}
+.sx-seg input:focus-visible+span{outline:2px solid var(--g);outline-offset:2px}
+.sx-col{display:flex;gap:10px;margin-top:22px}
+.sx-col input{appearance:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--sw);cursor:pointer}
+.sx-col input:checked{box-shadow:0 0 0 3px var(--c),0 0 0 5px var(--sw)}
+.sx-col input[type=color]{background:conic-gradient(red,#fc0,#0c6,#09f,#a3f,red)}
+.sx-col input::-webkit-color-swatch-wrapper,.sx-col input::-webkit-color-swatch{opacity:0}
+.sx select,.sx-fix{width:100%;box-sizing:border-box;margin-top:10px;padding:11px 14px;border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);font:inherit}
+.sx-row{display:flex;gap:10px;align-items:center}
+.sx-row select,.sx-row .sx-fix{flex:1}
+.sx-play{width:46px;height:46px;margin-top:10px;border:0;border-radius:50%;background:color-mix(in srgb,var(--g) 14%,var(--c));color:var(--g);font-size:18px;cursor:pointer}
+.sx-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.sx-tool{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--b);border-radius:14px}
+.sx-tool>.ic{color:var(--g)}
+.sx-tool div{flex:1}
+.sx-line{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--b)}
+.sx-line:last-child{border:0}
+.sx-line span{flex:1}
+.sx-line .ic{color:var(--g)}
+.sx-line small,.sx-tool small{color:var(--m);font-size:13px}
+.sx-sw{appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:20px;background:#b8c1cf;cursor:pointer;position:relative}
+.sx-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sx-sw:checked{background:var(--g)}
+.sx-sw:checked::after{left:23px}
+.sx-sw:disabled{opacity:.5;cursor:not-allowed}
+.sx-btn{margin:10px 10px 0 0;padding:11px 18px;border:1px solid var(--g);border-radius:12px;background:var(--c);color:var(--g);font:inherit;cursor:pointer}
+.sx-btn.red{border-color:#e5322d;background:#e5322d;color:#fff}
+@media (max-width:1200px){.sx .s8,.sx .s7,.sx .s5,.sx .s4{grid-column:span 12}}
+@media (max-width:800px){#pg .sx{grid-template-columns:1fr}.sx-hero img{display:none}.sx-seg span{min-width:0}}
+</style>`);
+
+    PG.set = () => {
+        const mode = S.set.th || '', cl = S.set.color || '#1769e8', ai = S.set.ai || 'Ngắn gọn';
+        const nav = [['data-sec="all"', 'gear', 'Tổng quan', 'Giao diện, ngôn ngữ, hiển thị'], ['data-sec="ai"', 'spark', 'Trợ lý AI', 'Mô hình, giọng nói, công cụ AI'], ['data-go="me"', 'user', 'Cá nhân hóa', 'Thông tin cá nhân, sở thích'], ['data-sec="sec"', 'shield', 'Bảo mật & Quyền riêng tư', 'Tài khoản, mật khẩu'], ['data-soon', 'mon', 'Đồng bộ & Thiết bị', 'Đồng hồ, vòng đeo (chưa hỗ trợ)'], ['data-sec="data"', 'db', 'Dữ liệu & Sao lưu', 'Xuất, xóa dữ liệu'], ['data-sec="about"', 'info', 'Giới thiệu', 'Phiên bản, trợ giúp']];
+        const card = (g, cls, icon, title, sub, body) => `<section class="sx-card ${cls}" data-g="${g}"><h4>${ic(icon)}${title}</h4><p>${sub}</p>${body}</section>`;
+        const sw = (key, on, dis, label) => `<input type="checkbox" class="sx-sw" role="switch" aria-label="${label}" name="${key}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}>`;
+        const tool = (icon, title, sub, key) => `<div class="sx-tool">${ic(icon)}<div><b>${title}</b><br><small>${sub}</small></div>${sw(key, key && !S.set[key], !key, title)}</div>`;
+        const line = (icon, title, note, on) => `<div class="sx-line">${ic(icon)}<span>${title} <small>(${note})</small></span>${sw('', on, true, title)}</div>`;
+        const voices = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => v.lang.startsWith('vi')) : [];
+        return `<div class="sx">
+<header class="sx-top">${ic('gear')}<div><h2>Cài đặt</h2><p>Tùy chỉnh trải nghiệm, mô hình AI, bảo mật và dữ liệu cá nhân của bạn.</p></div></header>
+<nav class="sx-nav">${nav.map((x, i) => `<button type="button" ${x[0]} class="${i ? '' : 'on'}">${ic(x[1])}<span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('')}</nav>
+<div class="sx-main">
+<div class="sx-hero" data-g="all"><div><h3>Tổng quan cài đặt</h3><p>Quản lý nhanh các tùy chọn quan trọng của Health247.</p></div><img src="/images/home-robot.svg" alt=""></div>
+<section class="sx-card sx-look s8" data-g="all">
+ <div><h4>${ic('moon')}Giao diện</h4><div class="sx-seg">${[['light', 'sun', 'Sáng'], ['dark', 'moon', 'Tối'], ['', 'mon', 'Theo hệ thống']].map(x => `<label><input type="radio" name="th" value="${x[0]}" ${mode == x[0] ? 'checked' : ''}><span>${ic(x[1])}${x[2]}</span></label>`).join('')}</div></div>
+ <div><h4>Màu chủ đạo</h4><div class="sx-col">${['#1769e8', '#22c55e', '#5b3df5', '#f59331', '#ec4878'].map(c => `<input type="radio" name="color" value="${c}" aria-label="Màu ${c}" style="--sw:${c}" ${cl == c ? 'checked' : ''}>`).join('')}<input type="color" name="color" value="${cl}" title="Chọn màu khác"></div></div>
+</section>
+${card('all', 's4', 'globe', 'Ngôn ngữ', 'Hiện chỉ có tiếng Việt.', '<div class="sx-fix">🇻🇳 Tiếng Việt</div>')}
+${card('all ai', 's7', 'spark', 'Trợ lý AI – Mô hình', 'Mô hình do máy chủ cấu hình.', `<div class="sx-fix">⚡ Groq</div><select id="ai" aria-label="Kiểu trả lời của AI">${['Ngắn gọn', 'Chi tiết'].map(x => `<option value="${x}" ${ai == x ? 'selected' : ''}>Kiểu trả lời: ${x}</option>`).join('')}</select>`)}
+${card('all ai', 's5', 'mic', 'Giọng nói AI', 'Chọn giọng và nghe thử.', `<div class="sx-row"><select name="voice" aria-label="Giọng nói">${voices.length ? voices.map(v => `<option ${S.set.voice == v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('') : '<option value="">Giọng tiếng Việt mặc định</option>'}</select><button type="button" class="sx-play" id="sxplay" aria-label="Nghe thử">▶</button></div>`)}
+${card('all ai', '', 'spark', 'Công cụ AI nâng cao', 'Bật hoặc tắt các tính năng trong Health247.', `<div class="sx-tools">${tool('mic', 'AI Live Voice', 'Nhập câu hỏi bằng giọng nói', 'offMic')}${tool('img', 'Phân tích ảnh y tế', 'X-quang, kết quả xét nghiệm', 'offImg')}${tool('file', 'Đọc & tóm tắt PDF', 'Hồ sơ, toa thuốc, tài liệu', 'offPdf')}${tool('chart', 'Dự đoán nguy cơ', 'Chưa hỗ trợ', '')}</div>`)}
+${card('all sec', '', 'shield', 'Bảo mật & Quyền riêng tư', 'Trạng thái bảo vệ dữ liệu.', line('shield', 'Xác thực hai lớp (2FA)', 'chưa hỗ trợ', false) + line('eye', 'Ẩn dữ liệu nhạy cảm trên màn hình chính', 'chưa hỗ trợ', false) + line('chat', 'Lưu lịch sử trò chuyện', AUTH ? 'luôn bật' : 'cần đăng nhập', AUTH))}
+${card('sec', '', 'user', 'Tài khoản', 'Quản lý thông tin của bạn.', SM())}
+${card('data', '', 'db', 'Dữ liệu & Sao lưu', 'Tải bản sao về máy, hoặc xóa chat, hồ sơ, chỉ số, điều trị và nhắc lịch.', '<button type="button" class="sx-btn" id="sxexp">Xuất dữ liệu (JSON)</button><button type="button" class="sx-btn red" id="rst">Xóa toàn bộ dữ liệu của tôi</button>')}
+${card('about', '', 'info', 'Giới thiệu Health247', 'Trợ lý sức khỏe AI.', '<p>Thông tin từ AI chỉ để tham khảo, không thay thế bác sĩ.</p>')}
+</div></div>`.replace(/data-g="(sec|data|about)"/g, 'data-g="$1" hidden');
+    };
+
+    $('#pg').onchange = e => {
+        const t = e.target, n = t.name || '';
+        if (n == 'th') { S.set.th = t.value; th() }
+        else if (n == 'color') { S.set.color = t.value; th() }
+        else if (t.id == 'ai') S.set.ai = t.value;
+        else if (n == 'voice') S.set.voice = t.value;
+        else if (n.startsWith('off')) S.set[n] = !t.checked;
+        else return;
+        save();
+    };
+
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('[data-sec],[data-soon],#sxplay,#sxexp');
+        if (!b) return;
+        if (b.dataset.sec) {
+            document.querySelectorAll('.sx-nav button').forEach(x => x.classList.toggle('on', x == b));
+            document.querySelectorAll('.sx-main>*').forEach(c => c.hidden = !c.dataset.g.split(' ').includes(b.dataset.sec));
+        } else if (b.dataset.soon != null) toast('Tính năng chưa được hỗ trợ');
+        else if (b.id == 'sxplay') {
+            if (!window.speechSynthesis) return toast('Trình duyệt chưa hỗ trợ đọc giọng nói');
+            const u = new SpeechSynthesisUtterance('Xin chào, mình là trợ lý sức khỏe Health247.');
+            u.lang = 'vi-VN';
+            const v = speechSynthesis.getVoices().find(x => x.name == S.set.voice);
+            if (v) u.voice = v;
+            speechSynthesis.cancel(); speechSynthesis.speak(u);
+        } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ S: S, C: C }, null, 2)], { type: 'application/json' }));
+            a.download = 'health247-du-lieu.json';
+            a.click();
+        }
+    });
+
+    // Công tắc công cụ AI: chặn trước khi tới logic cũ
+    document.addEventListener('click', e => {
+        if (S.set.offMic && e.target.closest('#mic')) { e.stopPropagation(); toast('Bạn đã tắt AI Live Voice trong Cài đặt') }
+    }, true);
+    document.addEventListener('change', e => {
+        const f = e.target.id == 'file' && e.target.files[0];
+        if (!f || !(f.type == 'application/pdf' ? S.set.offPdf : S.set.offImg)) return;
+        e.stopPropagation(); e.target.value = '';
+        toast('Bạn đã tắt công cụ này trong Cài đặt');
+    }, true);
+
+    /* ===== 50 NGÔN NGỮ KÈM QUỐC KỲ ===== */
+    const LANGS = `vn:Tiếng Việt:tiếng Việt;gb:English:tiếng Anh;cn:简体中文:tiếng Trung giản thể;tw:繁體中文:tiếng Trung phồn thể;jp:日本語:tiếng Nhật;kr:한국어:tiếng Hàn;fr:Français:tiếng Pháp;de:Deutsch:tiếng Đức;es:Español:tiếng Tây Ban Nha;pt:Português:tiếng Bồ Đào Nha;it:Italiano:tiếng Ý;ru:Русский:tiếng Nga;sa:العربية:tiếng Ả Rập;in:हिन्दी:tiếng Hindi;bd:বাংলা:tiếng Bengal;pk:اردو:tiếng Urdu;id:Bahasa Indonesia:tiếng Indonesia;my:Bahasa Melayu:tiếng Mã Lai;th:ไทย:tiếng Thái;kh:ខ្មែរ:tiếng Khmer;la:ລາວ:tiếng Lào;mm:မြန်မာ:tiếng Miến Điện;ph:Filipino:tiếng Filipino;tr:Türkçe:tiếng Thổ Nhĩ Kỳ;ir:فارسی:tiếng Ba Tư;il:עברית:tiếng Do Thái;nl:Nederlands:tiếng Hà Lan;pl:Polski:tiếng Ba Lan;ua:Українська:tiếng Ukraina;cz:Čeština:tiếng Séc;sk:Slovenčina:tiếng Slovak;hu:Magyar:tiếng Hungary;ro:Română:tiếng Romania;bg:Български:tiếng Bulgaria;gr:Ελληνικά:tiếng Hy Lạp;se:Svenska:tiếng Thụy Điển;no:Norsk:tiếng Na Uy;dk:Dansk:tiếng Đan Mạch;fi:Suomi:tiếng Phần Lan;is:Íslenska:tiếng Iceland;rs:Српски:tiếng Serbia;hr:Hrvatski:tiếng Croatia;lt:Lietuvių:tiếng Litva;lv:Latviešu:tiếng Latvia;ee:Eesti:tiếng Estonia;ke:Kiswahili:tiếng Swahili;et:አማርኛ:tiếng Amhara;np:नेपाली:tiếng Nepal;lk:සිංහල:tiếng Sinhala;mn:Монгол:tiếng Mông Cổ`
+        .split(';').map(x => x.split(':'));
+    const langOf = c => LANGS.find(l => l[0] == c) || LANGS[0];
+    const flag = l => `<img src="https://flagcdn.com/w40/${l[0]}.png" alt="" loading="lazy"><span>${l[1]}</span>`;
+
+    document.head.insertAdjacentHTML('beforeend', `<style>
+.sx-lang{position:relative;margin-top:10px}
+.sx-lang summary,.sx-lang button{display:flex;align-items:center;gap:10px;cursor:pointer}
+.sx-lang summary{padding:11px 14px;border:1px solid var(--b);border-radius:12px;list-style:none}
+.sx-lang summary::after{content:'▾';margin-left:auto}
+.sx-lang img{width:28px;height:19px;flex:none;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px #0002}
+.sx-lang-box{position:absolute;z-index:20;left:0;right:0;margin-top:6px;padding:8px;background:var(--c);border:1px solid var(--b);border-radius:12px;box-shadow:0 10px 28px #0003}
+.sx-lang input{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--b);border-radius:9px;background:var(--c);color:var(--t);font:inherit}
+.sx-lang-list{max-height:280px;overflow:auto;margin-top:6px}
+.sx-lang button{width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--t);font:inherit;text-align:left}
+.sx-lang button:hover{background:color-mix(in srgb,var(--g) 13%,transparent)}
+.sx-lang button[hidden]{display:none}
+.sx-lang button small{margin-left:auto;color:var(--m);font-size:13px}
+</style>`);
+
+    const setGoc = PG.set;
+    PG.set = () => setGoc()
+        .replace('Hiện chỉ có tiếng Việt.', 'Ngôn ngữ AI dùng để trả lời.')
+        .replace('<div class="sx-fix">🇻🇳 Tiếng Việt</div>', `<details class="sx-lang"><summary>${flag(langOf(S.set.lang))}</summary>
+<div class="sx-lang-box"><input id="sxlq" placeholder="Tìm ngôn ngữ..." aria-label="Tìm ngôn ngữ">
+<div class="sx-lang-list">${LANGS.map(l => `<button type="button" data-lang="${l[0]}">${flag(l)}<small>${l[2]}</small></button>`).join('')}</div></div></details>`);
+
+    $('#pg').addEventListener('input', e => {
+        if (e.target.id != 'sxlq') return;
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('[data-lang]').forEach(b => b.hidden = !b.textContent.toLowerCase().includes(q));
+    });
+    $('#pg').addEventListener('click', e => {
+        const b = e.target.closest('[data-lang]');
+        if (!b) return;
+        S.set.lang = b.dataset.lang; save();
+        const box = b.closest('details');
+        box.querySelector('summary').innerHTML = flag(langOf(S.set.lang));
+        box.open = false;
+        toast('AI sẽ trả lời bằng ' + langOf(S.set.lang)[2]);
+    });
+
+    // Gửi kèm yêu cầu ngôn ngữ khi chat, không đổi logic chat cũ
+    const fetchGoc = window.fetch;
+    window.fetch = (url, opt) => {
+        const c = S.set.lang;
+        if (url === '/api/chat' && c && c != 'vn' && opt && opt.body instanceof FormData)
+            opt.body.set('message', opt.body.get('message') + `\n\n(Hãy trả lời hoàn toàn bằng ${langOf(c)[2]}.)`);
+        return fetchGoc(url, opt);
+    };
     $('#pg').addEventListener('click', e => { const b = e.target; if (b.id != 'rst') return; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Bấm lần nữa để xác nhận xóa'; return } (AUTH ? fetch('/api/state', { method: 'DELETE' }) : Promise.resolve()).then(() => location.reload()) });
     $('#pg').addEventListener('click', e => { if (e.target.closest('#lo')) toast('Bản demo: chưa có đăng nhập thật') });
     (async () => { if (AUTH) { try { const r = await fetch('/api/state'), d = r.ok ? await r.json() : null; if (d && d.C && d.C.length) { C = d.C; Object.assign(S, d.S); nid = d.nid || nid; X = d.X || {}; xid = d.xid || 0; cur = C[0].id } else if (r.ok) { S.bp = []; S.bmi = []; S.lab = []; S.adv = []; C = []; newChat(); cur = C[0].id } } catch (e) { } } th(); hist(); title(); draw(); tab(0) })();
@@ -927,4 +1163,135 @@ ${a('diag', 'Chẩn đoán', 'Mỗi dòng một ý')}${a('note', 'Hướng đi�
     const scan = () => document.querySelectorAll('form[data-k="rec"] select[name="type"], form[data-k="nl"] select').forEach(dress);
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
     scan();
+})();
+/* ===== Menu tài khoản ở thanh bên ===== */
+(() => {
+    const usr = document.querySelector('.bot a.usr');
+    if (!usr) return; // chỉ hiện khi đã đăng nhập
+
+    const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const CHEV = svg('M9 6l6 6-6 6');
+
+    document.head.insertAdjacentHTML('beforeend', `<style>
+.bot a.usr{display:flex;align-items:center;gap:10px}
+.bot a.usr small{display:block;font-size:12px;opacity:.75;font-weight:400}
+.bot a.usr .um-go{margin-left:auto;display:flex}
+.um-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.um{position:fixed;z-index:1000;width:280px;display:grid;gap:2px;padding:10px;border-radius:22px;background:#141b2e;color:#fff;box-shadow:0 12px 32px #0006}
+.um[hidden]{display:none}
+.um a,.um button{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:11px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.um a:hover,.um button:hover,.um a:focus-visible,.um button:focus-visible{background:#ffffff1a}
+.um svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.um span{flex:1}
+.um hr{width:calc(100% - 20px);border:0;border-top:1px solid #ffffff26;margin:6px auto}
+.um .um-av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#2b3552;font-size:28px}
+.um .um-av img{width:100%;height:100%;object-fit:cover}
+.um-n b{display:block}
+.um-n em{display:inline-block;margin-top:4px;padding:1px 12px;border-radius:20px;background:#3b63e0;font-size:12px;font-style:normal}
+.um i{display:flex;padding:2px 12px;border-radius:20px;background:linear-gradient(90deg,#5b6cf0,#a35bf0)}
+.um i svg{width:18px;height:18px}
+</style>`);
+
+    const av = usr.querySelector('.av').innerHTML;
+    usr.querySelector('.tx').insertAdjacentHTML('beforeend', '<small>Tài khoản cá nhân</small>');
+    usr.insertAdjacentHTML('beforeend', `<span class="tx um-go">${CHEV}</span>`);
+
+    const menu = document.createElement('div');
+    menu.className = 'um';
+    menu.hidden = true;
+    menu.innerHTML = `
+<a href="/Account/Profile"><span class="um-av">${av}</span><span class="um-n"><b></b><em>Free</em></span>${CHEV}</a>
+<hr>
+<button type="button" data-um="up">${svg('M10 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4')}<span>Nâng cấp gói</span><i>${svg('M4 17L3 7l5 4 4-6 4 6 5-4-1 10zM5 20h14')}</i></button>
+<button type="button" data-um="me">${svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14c2 3 6 3 8 0M9 9h.01M15 9h.01')}<span>Cá nhân hóa</span></button>
+<a href="/Account/Profile">${svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0z')}<span>Hồ sơ</span></a>
+<hr>
+<button type="button" data-um="help">${svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3')}<span>Trợ giúp</span>${CHEV}</button>
+<a href="/Account/Logout">${svg('M10 4H5v16h5M15 8l4 4-4 4M19 12H9')}<span>Đăng xuất</span>${CHEV}</a>`;
+    menu.querySelector('b').textContent = document.body.dataset.name || 'Tài khoản';
+    document.body.append(menu);
+
+    const close = () => { menu.hidden = true; usr.setAttribute('aria-expanded', 'false'); };
+    const toast = m => {
+        const t = document.querySelector('#toast');
+        t.textContent = m; t.className = 'show';
+        setTimeout(() => t.className = '', 2000);
+    };
+
+    usr.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (!menu.hidden) return close();
+        menu.hidden = false;
+        usr.setAttribute('aria-expanded', 'true');
+        const r = usr.getBoundingClientRect(), w = menu.offsetWidth, side = r.right + 8 + w <= innerWidth;
+        menu.style.left = (side ? r.right + 8 : Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+        menu.style.bottom = Math.max(8, innerHeight - (side ? r.bottom : r.top - 8)) + 'px';
+    });
+
+    menu.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-um]');
+        if (!b) return;
+        close();
+        if (b.dataset.um === 'me') { // mở trang Cá nhân hóa bằng logic data-go có sẵn
+            const t = document.createElement('i');
+            t.dataset.go = 'me';
+            document.querySelector('#pg').append(t);
+            t.click();
+            t.remove();
+        } else toast('Tính năng đang được phát triển');
+    });
+
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    addEventListener('resize', close);
+})();
+/* ===== DỊCH TOÀN BỘ GIAO DIỆN THEO NGÔN NGỮ ĐÃ CHỌN ===== */
+(() => {
+    const MAP = { vn: 'vi', gb: 'en', cn: 'zh-CN', tw: 'zh-TW', jp: 'ja', kr: 'ko', sa: 'ar', in: 'hi', bd: 'bn', pk: 'ur', my: 'ms', kh: 'km', la: 'lo', mm: 'my', ph: 'tl', ir: 'fa', il: 'iw', ua: 'uk', cz: 'cs', gr: 'el', se: 'sv', dk: 'da', rs: 'sr', ee: 'et', ke: 'sw', et: 'am', np: 'ne', lk: 'si' };
+
+    // Chọn ngôn ngữ trong Cài đặt → ghi cookie rồi tải lại trang
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-lang]');
+        if (!b) return;
+        const code = MAP[b.dataset.lang] || b.dataset.lang;
+        document.cookie = code === 'vi'
+            ? 'googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT'
+            : `googtrans=/vi/${code};path=/`;
+        setTimeout(() => location.reload(), 1200); // chờ lưu cài đặt xong
+    });
+
+    if (!/googtrans=\/vi\//.test(document.cookie)) return; // tiếng Việt: không tải Google Dịch
+
+    document.documentElement.lang = 'vi';
+    document.head.insertAdjacentHTML('beforeend', `<style>
+body{top:0!important}
+body>.skiptranslate,#goog-gt-tt,.goog-te-banner-frame{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+font{pointer-events:none;background:none!important;box-shadow:none!important}
+</style>`);
+
+    // Không dịch tin nhắn, lịch sử chat, tên người dùng và tên các ngôn ngữ
+    const keep = () => {
+        const giu = [...document.querySelectorAll('#ctl,.um-n b,.mtu b,.sx-lang,.brand b')];
+        const ai = document.querySelector('.chat .ch > div > b'); // tên trợ lý bạn tự đặt
+        if (ai && !ai.textContent.includes('Health247')) giu.push(ai);
+        giu.forEach(el => { el.classList.add('notranslate'); el.setAttribute('translate', 'no'); });
+    };
+    keep();
+    new MutationObserver(keep).observe(document.body, { childList: true, subtree: true });
+
+    const name = document.querySelector('.bot .usr .tx')?.firstChild;
+    if (name && name.nodeType === 3) {
+        const s = document.createElement('span');
+        s.className = 'notranslate';
+        s.textContent = name.textContent;
+        name.replaceWith(s);
+    }
+
+    document.body.insertAdjacentHTML('beforeend', '<div id="gt" hidden></div>');
+    window.gtInit = () => new google.translate.TranslateElement({ pageLanguage: 'vi', autoDisplay: false }, 'gt');
+    const sc = document.createElement('script');
+    sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit';
+    document.body.append(sc);
 })();
